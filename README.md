@@ -1,10 +1,12 @@
 # Trazo
 
+Editor de moléculas orgánicas para Física y Química. Dibuja una estructura y compara sus fórmulas esquelética, semidesarrollada y abreviada. Funciona en el navegador sin instalar nada ni crear una cuenta.
+
 [**Abrir Trazo**](https://alvaroiregui.github.io/trazo/)
 
-Editor de moléculas orgánicas de Álvaro Iregui para clases de Física y Química. Funciona directamente en el navegador, sin instalar nada ni crear una cuenta.
+<a href="https://alvaroiregui.github.io/trazo/"><img src="https://alvaroiregui.github.io/img/trazo.jpg" width="720" alt="Estructura de la aspirina en Trazo, con la paleta de anillos y grupos funcionales."></a>
 
-## Primer dibujo
+## Primer dibujo · ¿Dónde está el doble enlace de la propanona?
 
 1. Pulsa **Nuevo** y elige **Cetona** en **Grupos funcionales**.
 2. Pulsa sobre el lienzo para colocar la molécula. Elige **Lineal** y **Abreviada** para ver CH₃–CO–CH₃.
@@ -16,7 +18,7 @@ También puedes dibujar enlaces simples, dobles y triples, añadir anillos y gru
 ## Guardar y compartir
 
 - Para insertar un dibujo en apuntes o exámenes, usa **Exportar** y elige PNG o SVG.
-- Para seguir editándolo en otro navegador o dispositivo, selecciona **Guardar dibujo editable** y abre después el archivo `.trazo` con **Exportar → Abrir dibujo**.
+- Para seguir editándolo en otro navegador o dispositivo, selecciona **Guardar dibujo editable** y abre después el archivo `.trazo` desde **Exportar**, con la opción **Abrir dibujo**.
 - El último dibujo se guarda en el navegador. Los dibujos no se envían a ningún servidor.
 
 ## Uso local
@@ -24,3 +26,7 @@ También puedes dibujar enlaces simples, dobles y triples, añadir anillos y gru
 Descarga el repositorio, descomprime el ZIP y abre `index.html`. La aplicación usa HTML, CSS y JavaScript sin dependencias externas.
 
 Para ejecutar las pruebas con Node.js 20 o posterior, usa `node tests/editor.cjs`.
+
+---
+
+[Más proyectos de Álvaro Iregui](https://alvaroiregui.github.io/)
