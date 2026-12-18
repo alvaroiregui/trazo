@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Trazo · Química orgánica</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 28 9V23L16 30 4 23V9Z' stroke='black' fill='white' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <style>
 #menu{max-height:calc(100dvh - var(--header) - 8px);overflow-y:auto;overscroll-behavior:contain}
 #menu .projects{display:flex;align-items:center;gap:12px;padding:0 10px;height:40px;border-radius:8px;font-size:.9rem;font-weight:500;color:inherit;text-decoration:none}
@@ -16,7 +16,6 @@
 <body>
 <header>
  <div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"><path d="M17 3 30 10.5V25.5L17 33 4 25.5V10.5Z"/><path d="M9 13 17 8M25 13V22M9 23 17 28" stroke-linecap="round"/><circle cx="30" cy="10.5" r="4" fill="currentColor" stroke="white" stroke-width="1"/></svg><div class="brandText">Trazo<span class="signature" aria-label="Álvaro Iregui"><span>∆</span>lvaro Iregu<span class="lastI">i</span></span></div></div>
- <button id="new" title="Nueva molécula (N)" aria-keyshortcuts="N">Nueva</button>
  <div class="switch" aria-label="Representación">
   <button id="skeleton" aria-pressed="true"><span data-icon="chain"></span>Esquelética</button>
   <button id="semi" aria-pressed="false"><span class="chem">CH₃</span>Semidesarrollada</button>
@@ -26,6 +25,7 @@
   <button id="undo" data-icon="undo" title="Deshacer (Ctrl/⌘ Z)" aria-label="Deshacer"></button>
   <button id="redo" data-icon="redo" title="Rehacer (Ctrl/⌘ Mayús Z)" aria-label="Rehacer"></button>
   <span class="divider"></span>
+  <button id="new" title="Nueva molécula (N)" aria-keyshortcuts="N">Nueva</button>
   <button id="export" aria-expanded="false"><span data-icon="download"></span>Exportar<span data-icon="chev"></span></button>
  </div>
 </header>

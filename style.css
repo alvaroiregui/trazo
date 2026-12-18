@@ -11,11 +11,11 @@ button[aria-pressed=true],button[aria-pressed=true]:hover:not(:disabled),#export
 #export:hover,#example:hover{background:#343434}
 [data-icon]{display:inline-flex;align-items:center;justify-content:center}
 svg{display:block;flex-shrink:0}
-header,.brand,.switch,.actions,#stats,#zoom,#rings,#elements{display:flex;align-items:center}
-header{height:var(--header);padding:0 var(--pad);border-bottom:1px solid var(--line);gap:22px;position:relative;z-index:2;background:#fff}
+.brand,.switch,.actions,#stats,#zoom,#rings,#elements{display:flex;align-items:center}
+header{display:grid;grid-template-columns:1fr max-content 1fr;align-items:center;height:var(--header);padding:0 var(--pad);border-bottom:1px solid var(--line);gap:22px;position:relative;z-index:2;background:#fff}
 .brand{font-size:1.55rem;font-weight:680;letter-spacing:-1.15px;gap:8px}
 .divider{display:block;height:23px;width:1px;background:var(--line);flex-shrink:0}
-.switch{position:absolute;left:50%;transform:translateX(-50%);background:#f2f2f2;padding:4px;border-radius:12px;gap:2px}
+.switch{background:#f2f2f2;padding:4px;border-radius:12px;gap:2px}
 .switch button{padding:0 16px;height:36px;letter-spacing:-.15px;color:#535353}
 .switch button[aria-pressed=true]{color:white}
 .chem{font-size:.875rem;letter-spacing:-.35px;font-weight:600}
@@ -25,7 +25,7 @@ header{height:var(--header);padding:0 var(--pad);border-bottom:1px solid var(--l
 #new:hover{background:#3d6485}
 #new:active{background:#31516c}
 #new:focus-visible{outline:2px solid #264a67;outline-offset:3px}
-#export{padding:0 15px;height:40px;border-radius:10px;margin-left:10px;gap:9px}
+#export{padding:0 15px;height:40px;border-radius:10px;margin-left:6px;gap:9px}
 main{position:relative;height:calc(100dvh - var(--header));isolation:isolate}
 #board{width:100%;height:100%;outline:0;touch-action:none;background-color:#fdfdfd;background-image:radial-gradient(circle,#dedede .85px,transparent 1px);background-size:22px 22px;background-position:center}
 .float,dialog{background:white;border:1px solid #e1e1e1;border-radius:16px;box-shadow:0 3px 12px rgba(0,0,0,.045),0 1px 3px rgba(0,0,0,.035)}
@@ -92,6 +92,7 @@ section{padding-inline:9px}
 @media(max-width:920px){
 .brand{font-size:0;gap:0}
 .actions .divider{display:none}
+#new{margin-left:5px}
 .switch button{font-size:.85rem;padding:0 10px}
 #export{padding:0 11px}
 #export [data-icon=chev]{display:none}
@@ -117,10 +118,10 @@ section{padding-inline:9px}
 }
 @media(max-width:790px){
 :root{--header:110px}
-header{padding-top:10px;align-items:flex-start;gap:9px}
+header{display:flex;padding-top:10px;align-items:flex-start;gap:9px}
 .brand{height:40px}
 .brand svg{width:31px}
-.switch{bottom:9px}
+.switch{position:absolute;left:50%;transform:translateX(-50%);bottom:9px}
 .switch button{height:33px;padding:0 14px}
 .actions{gap:1px}
 #new{height:37px;padding:0 13px;font-size:.86rem}
@@ -230,6 +231,7 @@ header{padding-top:0}
 @media(min-width:791px) and (max-width:1040px){
  header{gap:9px}
  .brand>svg,.actions .divider,#export [data-icon=chev]{display:none}
+ #new{margin-left:6px}
  .brand{font-size:1.15rem}
  .switch button{font-size:.84rem;padding-inline:9px}
  #export{padding:0 10px;margin-left:4px}
