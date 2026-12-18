@@ -1,6 +1,8 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const icons={
+ trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+ tag:'M3 3h9l10 10-9 9L3 12ZM8 8h.1',
  chain:'M2 16l7-9 7 9 6-8',undo:'M8 5 3 10l5 5M3 10h11a5 5 0 0 1 0 10h-3',
  redo:'m16 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h3',
  download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',chev:'M6 9l6 6 6-6',
@@ -31,7 +33,7 @@ const isBond=()=>['1','2','3'].includes(tool);
 function notify(msg){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=msg;timer=setTimeout(()=>$('toast').hidden=true,2400)}
 function closePop(){for(let id of ['menu','elements'])$(id).hidden=true;$('export').setAttribute('aria-expanded','false');$('palette').classList.remove('show')}
 function setTool(t){
- tool=t;selection=null;closePop();$('overlay').innerHTML='';
+ tool=t;selection=null;closePop();highlight(null);
  tools.forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
  const extra=['F','Cl','Br','I','S'].includes(t);
  $('more').setAttribute('aria-pressed',extra);$('more').innerHTML=extra?t:moreIcon;
@@ -146,7 +148,112 @@ function find(p,skip=-1){
   let d=dist(p,{x:A.x+u*x,y:A.y+u*y});if(d<radius){hit={b:j};radius=d}
  });return hit
 }
+// The rectangle works in drawing coordinates. A condensed label always
+// selects all its underlying atoms, even those outside the visible label.
+function rectangle(a,b){
+ return {l:Math.min(a.x,b.x),r:Math.max(a.x,b.x),t:Math.min(a.y,b.y),b:Math.max(a.y,b.y)}
+}
+function contains(box,p){return p.x>=box.l&&p.x<=box.r&&p.y>=box.t&&p.y<=box.b}
+function enclosed(box){
+ const ids=new Set();
+ scene.points.forEach((p,i)=>{
+  if(scene.owner[i]!==i)return;
+  const q=scene.labels[i];
+  if(contains(box,p)||q&&contains(box,{x:q.cx,y:q.cy})){
+   for(const j of scene.groups.get(i)?.indices??[i])ids.add(j)
+  }
+ });
+ return ids
+}
+function selectionBounds(ids){
+ let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+ for(const i of ids){
+  if(scene.owner[i]!==i)continue;
+  const p=scene.points[i],{cx,cy,rx,ry}=scene.labels[i]||{cx:p.x,cy:p.y,rx:2,ry:2};
+  l=Math.min(l,cx-rx);r=Math.max(r,cx+rx);t=Math.min(t,cy-ry);b=Math.max(b,cy+ry)
+ }
+ const pad=12/scale;
+ return {l:l-pad,r:r+pad,t:t-pad,b:b+pad}
+}
+function selectAtoms(ids){
+ selection=null;
+ if(ids.size){
+  const first=ids.values().next().value,whole=component(first);
+  selection={ids,complete:whole.size===ids.size&&[...ids].every(i=>whole.has(i))};
+  $('selectionName').hidden=!selection.complete
+ }
+ highlight(selection)
+}
+function selectionBox({l,r,t,b},drawing=false){
+ const radius=drawing?3:9;
+ return '<rect class="selection'+(drawing?' marquee':'')+'" x="'+l+'" y="'+t+'" width="'+(r-l)+'" height="'+(b-t)+'" rx="'+radius/scale+'"/>'
+}
+function positionMenu(box){
+ const menu=$('selectionMenu'),compact=small();
+ const x=origin.x+((box.l+box.r)/2-center.x)*scale;
+ const top=origin.y+(box.t-center.y)*scale,bottom=origin.y+(box.b-center.y)*scale;
+ const left=compact?8:$('tools').offsetLeft+$('tools').offsetWidth+10;
+ const right=compact?board.clientWidth-8:$('palette').offsetLeft-10;
+ const limit=board.clientHeight-(compact?122:80);
+ menu.hidden=bottom<0||top>board.clientHeight||origin.x+(box.r-center.x)*scale<0||origin.x+(box.l-center.x)*scale>board.clientWidth;
+ if(menu.hidden)return;
+ const w=menu.offsetWidth,h=menu.offsetHeight;
+ const y=top>=h+16?top-h-8:bottom+8+h<=limit?bottom+8:8;
+ menu.style.left=Math.max(left,Math.min(x-w/2,right-w))+'px';
+ menu.style.top=y+'px'
+}
+// Copy just the induced subgraph, leaving out bonds crossing the boundary.
+function subset(ids){
+ const atoms=[],bonds=[],index=new Map();
+ g.atoms.forEach((a,i)=>{if(ids.has(i)){index.set(i,atoms.length);atoms.push({...a})}});
+ for(const e of g.bonds){
+  if(ids.has(e.a)&&ids.has(e.b))bonds.push({...e,a:index.get(e.a),b:index.get(e.b)})
+ }
+ return {...g,atoms,bonds}
+}
+// The diagram and formula renderers read g. Restore it before any UI update.
+function describePart(part){
+ const original=g;
+ try{g=part;return {picture:diagram(),formula:properties().formula}}
+ finally{g=original}
+}
+function duplicateSelection(){
+ if(!selection?.ids)return;
+ const part=subset(selection.ids),start=g.atoms.length;
+ if(start+part.atoms.length>800||g.bonds.length+part.bonds.length>1200){
+  notify('No hay espacio para otra copia en este dibujo.');return
+ }
+ // Leave room for hidden atoms as well, so switching views stays safe.
+ const copy=describePart(part).picture,room=geometry();
+ const dx=Math.max(scene.r,...g.atoms.map(a=>a.x))-Math.min(copy.l,...part.atoms.map(a=>a.x))+100;
+ const dy=Math.max(scene.b,...g.atoms.map(a=>a.y))-Math.min(copy.t,...part.atoms.map(a=>a.y))+100;
+ const beside=(copy.r+dx-scene.l)/room.w<=(copy.b+dy-scene.t)/room.h;
+ const before=structuredClone(g),ids=new Set();
+ for(const a of part.atoms){
+  if(beside)a.x+=dx;else a.y+=dy;
+  ids.add(g.atoms.length);g.atoms.push(a)
+ }
+ for(const e of part.bonds)g.bonds.push({...e,a:start+e.a,b:start+e.b});
+ if(commit(before,true))selectAtoms(ids)
+}
+function deleteSelection(){
+ if(!selection)return;
+ const before=structuredClone(g);
+ if(selection.ids)g=subset(new Set(g.atoms.map((_,i)=>i).filter(i=>!selection.ids.has(i))));
+ else eraseSelection(selection);
+ commit(before)
+}
+$('duplicate').onclick=duplicateSelection;
+$('deleteSelection').onclick=deleteSelection;
+$('selectionName').onclick=()=>$('generateName').click();
 function highlight(hit,preview=''){
+ if(selection?.ids){
+  const box=selectionBounds(selection.ids);
+  $('overlay').innerHTML=selectionBox(box);
+  if(drag)$('selectionMenu').hidden=true;else positionMenu(box);
+  return
+ }
+ $('selectionMenu').hidden=true;
  let m='',color=tool==='erase'?'#bc3d34':'#191919';
  if(hit?.i!=null&&g.atoms[hit.i]){
   const p=scene.points[hit.i];
@@ -177,8 +284,16 @@ function down(e){
   const [a,b]=[...touchpoints.values()];pinch={d:dist(a,b),z:zoom};return
  }
  const p=world(screen),hit=find(p);
- drag={p,screen,hit,center:{...center},moved:false,before:structuredClone(g),pan:e.button===1||tool==='select'&&hit.i==null&&hit.b==null};
- selection=null;highlight(hit)
+ const empty=hit.i==null&&hit.b==null,mouse=e.pointerType==='mouse';
+ const pan=e.button===1||tool==='select'&&(e.shiftKey||!mouse&&empty);
+ const ids=selection?.ids;
+ const inside=ids&&(hit.i!=null?ids.has(hit.i):hit.b!=null?
+  ids.has(g.bonds[hit.b].a)&&ids.has(g.bonds[hit.b].b):contains(selectionBounds(ids),p));
+ const moving=!pan&&inside?ids:null;
+ const box=tool==='select'&&empty&&!pan&&!moving;
+ drag={p,screen,hit,center:{...center},moved:false,before:structuredClone(g),pan,box,moving};
+ if(!moving&&!pan)selection=null;
+ highlight(hit)
 }
 function move(e){
  let screen=local(e);
@@ -187,16 +302,27 @@ function move(e){
   const [a,b]=[...touchpoints.values()];magnify(pinch.z*dist(a,b)/Math.max(1,pinch.d),{x:(a.x+b.x)/2,y:(a.y+b.y)/2});return
  }
  const p=world(screen);
- if(!drag){const hit=find(p);highlight(hit.i!=null||hit.b!=null?hit:selection);return}
+ if(!drag){
+  if(selection?.ids){board.style.cursor=contains(selectionBounds(selection.ids),p)?'move':'default';return}
+  if(tool==='select')board.style.cursor='default';
+  const hit=find(p);highlight(hit.i!=null||hit.b!=null?hit:selection);return
+ }
  let {hit,before}=drag;
  if(dist(screen,drag.screen)>5)drag.moved=true;
  if(!drag.moved)return;
  if(drag.pan){
   center={x:drag.center.x-(screen.x-drag.screen.x)/scale,y:drag.center.y-(screen.y-drag.screen.y)/scale};view();return
  }
+ if(drag.box){
+  $('overlay').innerHTML=selectionBox(rectangle(drag.p,p),true);return
+ }
  if(tool==='select'){
-  let ids=hit.i!=null?(scene.groups.get(hit.i)?.indices??[hit.i]):[...component(g.bonds[hit.b].a).keys()];
-  ids.forEach(i=>{g.atoms[i].x=before.atoms[i].x+p.x-drag.p.x;g.atoms[i].y=before.atoms[i].y+p.y-drag.p.y});render();highlight(hit)
+  const indices=drag.moving??(hit.i!=null?(scene.groups.get(hit.i)?.indices??[hit.i]):component(g.bonds[hit.b].a).keys());
+  for(const i of indices){
+   g.atoms[i].x=before.atoms[i].x+p.x-drag.p.x;
+   g.atoms[i].y=before.atoms[i].y+p.y-drag.p.y
+  }
+  render();if(!drag.moving)highlight(hit)
  }else if(isBond()&&hit.b==null){
   let {a,b,j}=target(p);
   highlight({i:j},'<path d="M'+a.x+' '+a.y+'L'+b.x+' '+b.y+'" stroke="#555" stroke-width="3" stroke-dasharray="6 5"/>')
@@ -212,9 +338,24 @@ function up(e){
  touchpoints.delete(e.pointerId);if(touchpoints.size<2)pinch=null;
  if(!drag)return;
  const d=drag,{before,hit}=d,{i,b}=hit,p=world(local(e));
- if(d.pan){drag=null;highlight(null);return}
+ if(d.pan){drag=null;highlight(selection);return}
  if(tool==='select'){
+  if(d.box){
+   drag=null;
+   selectAtoms(dist(d.screen,local(e))>5?enclosed(rectangle(d.p,p)):new Set());
+   return
+  }
+  if(d.moved||dist(d.screen,local(e))>5)move(e);
   drag=null;
+  if(d.moving){
+   if(!d.moved){selection=null;highlight(null);return}
+   const moved=[...d.moving].filter(j=>scene.owner[j]===j);
+   const overlaps=scene.points.some((a,k)=>scene.owner[k]===k&&!d.moving.has(k)&&
+    moved.some(j=>dist(a,scene.points[j])<42));
+   if(overlaps){g=before;notify('Deja espacio entre los átomos.')}
+   if(commit(before))selectAtoms(d.moving);
+   return
+  }
   if(d.moved){
    if(i!=null&&scene.points.some((a,k)=>i!==k&&scene.owner[k]===k&&dist(a,scene.points[i])<42)){g=before;notify('Deja espacio entre los átomos.')}
    commit(before)
@@ -243,6 +384,11 @@ function up(e){
  drag=null;
  if(commit(before)&&once)setTool('select')
 }
+board.ondblclick=e=>{
+ if(tool!=='select'||e.shiftKey||e.pointerType==='touch')return;
+ const hit=find(world(local(e))),i=hit.i??g.bonds[hit.b]?.a;
+ if(i!=null)selectAtoms(new Set(component(i).keys()))
+};
 board.onpointerdown=down;board.onpointermove=move;board.onpointerup=up;
 function cancel(){if(drag){g=drag.before;drag=null;render()}touchpoints.clear();pinch=null}
 board.onpointercancel=cancel;board.onpointerleave=()=>{if(!drag)highlight(selection)};
@@ -252,11 +398,13 @@ document.addEventListener('keydown',e=>{
  if(k==='escape'){cancel();setTool('select');return}
  if(drag)return;
  if(e.ctrlKey||e.metaKey){
+  if(k==='d'&&selection?.ids){e.preventDefault();if(!e.repeat)duplicateSelection()}
+  if(k==='a'&&g.atoms.length){e.preventDefault();setTool('select');selectAtoms(new Set(g.atoms.keys()))}
   if(['z','y'].includes(k)){e.preventDefault();undo(e.shiftKey||k==='y')}
   return
  }
  if(k==='delete'||k==='backspace'){
-  if(selection){e.preventDefault();const old=structuredClone(g);eraseSelection(selection);commit(old)}return
+  if(selection){e.preventDefault();deleteSelection()}return
  }
  if(k==='f')fit();if(k==='n')$('new').click();if(k==='?')$('help').click();
  const map={v:'select',e:'erase',c:'C',o:'O',1:'1',2:'2',3:'3'};
@@ -303,19 +451,22 @@ render();fit();setTool(g.atoms.length?'select':'1');
 const namePanel=$('namePanel');
 $('generateName').onclick=()=>{
  closePop();
- const result=organicName(g);
+ const part=selection?.complete?subset(selection.ids):g;
+ const result=organicName(part);
+ const {picture,formula}=part===g?{picture:scene,formula:properties().formula}:describePart(part);
  const drawing=$('nameDiagram');
  drawing.style.display=result.error?'none':'block';
  if(!result.error){
-  const {l,t,w,h,markup}=scene;
+  const {l,t,w,h,markup}=picture;
   drawing.setAttribute('viewBox',[l-8,t-8,w+16,h+16].join(' '));
   drawing.style.width=Math.min(w+16,420)+'px';
   drawing.style.height=Math.min(h+16,170)+'px';
   drawing.innerHTML=markup;
  }else drawing.replaceChildren();
  $('generatedName').textContent=result.name||'Nombre no disponible';
- $('nameKind').textContent=result.error?'Nomenclatura':result.family+' · '+properties().formula;
- $('nameNote').textContent=result.error||[result.also?'También se conoce como '+result.also+'.':'','El nombre no incluye estereoquímica.'].filter(Boolean).join(' ');
+ $('nameKind').textContent=result.error?'Nomenclatura':result.family+' · '+formula;
+ const message=part===g&&g.atoms.length&&!small()&&component(0).size<g.atoms.length?'Haz doble clic en un átomo o enlace para seleccionar una sola molécula y pulsa «Nombre».':result.error;
+ $('nameNote').textContent=message||[result.also?'También se conoce como '+result.also+'.':'','El nombre no incluye estereoquímica.'].filter(Boolean).join(' ');
  $('nameActions').hidden=!!result.error;
  $('copyName').textContent='Copiar nombre';
  namePanel.showModal()

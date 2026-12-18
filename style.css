@@ -30,6 +30,17 @@ main{position:relative;height:calc(100dvh - var(--header));isolation:isolate}
 #board{width:100%;height:100%;outline:0;touch-action:none;background-color:#fdfdfd;background-image:radial-gradient(circle,#dedede .85px,transparent 1px);background-size:22px 22px;background-position:center}
 .float,dialog{background:white;border:1px solid #e1e1e1;border-radius:16px;box-shadow:0 3px 12px rgba(0,0,0,.045),0 1px 3px rgba(0,0,0,.035)}
 .float{position:absolute}
+#overlay{pointer-events:none}
+#overlay rect.selection{fill:var(--brand);fill-opacity:.07;stroke:var(--brand);stroke-width:1.5;vector-effect:non-scaling-stroke}
+#overlay rect.marquee{stroke-dasharray:6 4}
+#selectionMenu{z-index:3;display:flex;align-items:center;padding:4px;gap:2px;border-radius:12px}
+#selectionMenu button{height:34px;padding:0 10px;gap:6px;font-size:.86rem}
+#selectionMenu .divider{height:18px;margin:0 2px}
+#duplicate{color:#315d82;font-weight:600}
+#duplicate:hover{background:#edf4fa}
+#deleteSelection{color:#ad352f}
+#deleteSelection:hover{background:#fff1f0}
+@media(max-width:390px){#selectionMenu button{padding:0 7px}#selectionMenu [data-icon]{display:none}}
 #tools,#palette{top:50%;transform:translateY(-50%)}
 #tools{left:var(--pad);display:flex;flex-direction:column;gap:4px;padding:7px}
 #tools button,#elements button{height:40px;width:40px;font-size:1.15rem;font-weight:550;border-radius:10px}
