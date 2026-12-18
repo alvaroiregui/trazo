@@ -1,6 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const icons={
+ image:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 17l5-5 4 4 5-6 4 5M8 8h.5',
  trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
  tag:'M3 3h9l10 10-9 9L3 12ZM8 8h.1',
  chain:'M2 16l7-9 7 9 6-8',undo:'M8 5 3 10l5 5M3 10h11a5 5 0 0 1 0 10h-3',
@@ -398,6 +399,7 @@ document.addEventListener('keydown',e=>{
  if(k==='escape'){cancel();setTool('select');return}
  if(drag)return;
  if(e.ctrlKey||e.metaKey){
+  if(k==='c'&&!e.shiftKey&&selection?.ids){e.preventDefault();if(!e.repeat)copySelection()}
   if(k==='d'&&selection?.ids){e.preventDefault();if(!e.repeat)duplicateSelection()}
   if(k==='a'&&g.atoms.length){e.preventDefault();setTool('select');selectAtoms(new Set(g.atoms.keys()))}
   if(['z','y'].includes(k)){e.preventDefault();undo(e.shiftKey||k==='y')}
@@ -414,13 +416,13 @@ function download(data,ext){
  const url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;
  a.download=g.name.slice(0,100).replace(/[^\p{L}\p{N} (),_.-]/gu,'_')+'.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)
 }
-function exportVector(){
- const {l,t,w,h,markup}=scene,box=[l-23,t-23,w+46,h+46].join(' ');
- const bg=$('transparent').checked?'':'<rect x="'+(l-23)+'" y="'+(t-23)+'" width="'+(w+46)+'" height="'+(h+46)+'" fill="white"/>';
+function exportVector(picture=scene,transparent=$('transparent').checked){
+ const {l,t,w,h,markup}=picture,box=[l-23,t-23,w+46,h+46].join(' ');
+ const bg=transparent?'':'<rect x="'+(l-23)+'" y="'+(t-23)+'" width="'+(w+46)+'" height="'+(h+46)+'" fill="white"/>';
  return new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.ceil(w+46)+'" height="'+Math.ceil(h+46)+'" viewBox="'+box+'">'+bg+markup+'</svg>'],{type:'image/svg+xml;charset=utf-8'})
 }
-async function raster(){
- const img=new Image(),url=URL.createObjectURL(exportVector());img.src=url;
+async function raster(vector=exportVector()){
+ const img=new Image(),url=URL.createObjectURL(vector);img.src=url;
  try{
   await img.decode();let c=document.createElement('canvas'),s=Math.min(4,4096/Math.max(img.width,img.height));
   c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
@@ -430,10 +432,18 @@ async function raster(){
 }
 $('png').onclick=async()=>{closePop();try{download(await raster(),'png')}catch{notify('No se pudo crear el PNG. Prueba con SVG.')}};
 $('svg').onclick=()=>{closePop();download(exportVector(),'svg')};
-$('copy').onclick=async()=>{
- closePop();try{await navigator.clipboard.write([new ClipboardItem({'image/png':raster()})]);notify('Imagen copiada')}
- catch{notify('No se pudo copiar. Descarga el PNG desde Exportar.')}
-};
+async function copyImage(vector){
+ try{
+  // Write during the original click, even when PNG encoding takes longer.
+  await navigator.clipboard.write([new ClipboardItem({'image/png':raster(vector)})]);
+  notify('Imagen copiada')
+ }catch{notify('No se pudo copiar. Comprueba el permiso del portapapeles.')}
+}
+function copySelection(){
+ if(selection?.ids)return copyImage(exportVector(diagram(selection.ids),true))
+}
+$('copySelection').onclick=copySelection;
+$('copy').onclick=()=>{closePop();return copyImage(exportVector())};
 $('save').onclick=()=>{closePop();download(new Blob([JSON.stringify({g,semi,abbreviated})],{type:'application/json'}),'trazo')};
 $('load').onclick=()=>{closePop();$('file').click()};
 $('file').onchange=async e=>{

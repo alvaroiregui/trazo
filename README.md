@@ -25,6 +25,7 @@ Para seleccionar todo el dibujo, usa Ctrl/⌘ A. Para desplazar el lienzo, arras
 
 ## Guardar y compartir
 
+- Para pegar solo la selección, pulsa **Copiar imagen** en el menú del recuadro o usa Ctrl/⌘ C. El PNG siempre tendrá fondo transparente.
 - Para insertar un dibujo en apuntes o exámenes, usa **Exportar** y elige PNG o SVG.
 - Para seguir editándolo en otro navegador o dispositivo, selecciona **Guardar dibujo editable** y abre después el archivo `.trazo` desde **Exportar**, con la opción **Abrir dibujo**.
 - El último dibujo se guarda en el navegador. Los dibujos no se envían a ningún servidor.

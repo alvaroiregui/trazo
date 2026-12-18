@@ -40,7 +40,11 @@ main{position:relative;height:calc(100dvh - var(--header));isolation:isolate}
 #duplicate:hover{background:#edf4fa}
 #deleteSelection{color:#ad352f}
 #deleteSelection:hover{background:#fff1f0}
-@media(max-width:390px){#selectionMenu button{padding:0 7px}#selectionMenu [data-icon]{display:none}}
+@media(max-width:470px),(min-width:791px) and (max-width:860px){
+ #selectionMenu button{padding:0 6px}
+ #selectionMenu [data-icon]{display:none}
+}
+@media(max-width:350px){#selectionMenu button{font-size:.77rem;padding:0 4px}}
 #tools,#palette{top:50%;transform:translateY(-50%)}
 #tools{left:var(--pad);display:flex;flex-direction:column;gap:4px;padding:7px}
 #tools button,#elements button{height:40px;width:40px;font-size:1.15rem;font-weight:550;border-radius:10px}

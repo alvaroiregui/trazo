@@ -143,17 +143,20 @@ function label(i){
  let markup=vertical?txt(p.x,p.y,p.el)+txt(p.x,p.y+(above?-1:1)*size*.94,hyd):txt(cx,p.y,flip?hyd+p.el:p.el+hyd);
  return {cx,cy,rx,ry,markup}
 }
-function diagram(){
+// Filter the original drawing so copying a fragment keeps its visible
+// hydrogen counts, condensed labels and ring bond directions.
+function diagram(ids=null){
+ const included=i=>!ids||ids.has(i);
  const projection=projectedStructure(),{points,owner,links}=projection;
- let labels=points.map((p,i)=>owner[i]!==i?null:abbreviated?compactLabel(i,projection):label(i)),lines='',l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+ let labels=points.map((p,i)=>!included(i)||owner[i]!==i?null:abbreviated?compactLabel(i,projection):label(i)),lines='',l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
  points.forEach((p,i)=>{
-  if(owner[i]!==i)return;
+  if(!included(i)||owner[i]!==i)return;
   let {cx,cy,rx,ry}=labels[i]||{cx:p.x,cy:p.y,rx:2,ry:2};
   l=Math.min(l,cx-rx);r=Math.max(r,cx+rx);t=Math.min(t,cy-ry);b=Math.max(b,cy+ry)
  });
  const sw=semi?2.45:3.55;
  for(const [idx,e] of links.entries()){
-  if(!e)continue;
+  if(!e||!included(e.a)||!included(e.b))continue;
   const a=points[e.a],z=points[e.b],d=dist(a,z);if(d<1)continue;
   const ux=(z.x-a.x)/d,uy=(z.y-a.y)/d;
   function trim(i,dx,dy){
@@ -185,8 +188,12 @@ function diagram(){
  if(!g.atoms.length){l=-100;r=100;t=-100;b=100}
  let dots='';
  if(!semi)g.atoms.forEach((p,i)=>{
+  if(!included(i)||p.el!=='C')return;
   const es=edges(i);
-  if(p.el!=='C'||es.length!==2)return;
+  if(ids&&es.length&&!es.some(e=>included(other(e,i)))){
+   dots+='<circle cx="'+p.x+'" cy="'+p.y+'" r="4.3" fill="#141414"/>';return
+  }
+  if(es.length!==2)return;
   const delta=angle(p,g.atoms[other(es[0],i)])-angle(p,g.atoms[other(es[1],i)]);
   if(Math.cos(delta*rad)<-.995&&(g.layout==='linear'||es.every(e=>e.n!==3)))dots+='<circle cx="'+p.x+'" cy="'+p.y+'" r="4.3" fill="#141414"/>';
  });

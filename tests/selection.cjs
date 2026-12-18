@@ -17,7 +17,7 @@ function element() {
 }
 const ui = Object.fromEntries([...html.matchAll(/ id="([^"]+)"/g)].map(([,id])=>[id,element()]));
 Object.assign(ui.palette,{offsetWidth:248,offsetLeft:1126});
-ui.selectionMenu.offsetWidth=305;
+ui.selectionMenu.offsetWidth=440;
 const document = {
   getElementById: id=>ui[id], querySelectorAll: ()=>[],
   addEventListener(type,fn) {listeners[type]=fn}
@@ -102,3 +102,50 @@ for (const options of [{pointerType:'touch'},{shiftKey:true},{button:1}]) {
   assert.equal(graph(),aspirin);
 }
 console.log('OK · Selección, copia, nombre, movimiento, borrado, historial y desplazamiento');
+
+// Capture the SVG supplied to the PNG encoder and the clipboard format.
+async function testCopy(){
+  let source, item;
+  Object.assign(env,{
+    Blob, setTimeout(){}, clearTimeout(){},
+    URL:{createObjectURL(blob){source=blob;return 'blob:test'},revokeObjectURL(){}},
+    Image:class {width=400;height=400;async decode(){}},
+    ClipboardItem:class {constructor(data){this.data=data}},
+    navigator:{clipboard:{async write([value]){item=value;await item.data['image/png']}}}
+  });
+  document.createElement=()=>({
+    getContext:()=>({drawImage(){}}),
+    toBlob:(done,type)=>done(new Blob(['test'],{type}))
+  });
+  ui.transparent.checked=false;
+  for(const mode of ['skeleton','semi','abbr']){
+    ui[mode].click();
+    const original=run('scene.markup');
+    key('a',{metaKey:true});
+    ui.duplicate.click();
+    ui.board.ondblclick(pointer(run('scene.points[0]')));
+    const pair=graph();
+    await ui.copySelection.onclick();
+    assert.equal((await item.data['image/png']).type,'image/png');
+    const svg=await source.text();
+    assert.equal(svg.slice(svg.indexOf('>')+1,-6),original);
+    assert.equal(ui.transparent.checked,false);
+    assert.equal(graph(),pair);
+    assert.equal(run('selection.ids.size'),13);
+    await ui.copy.onclick();
+    assert.match(await source.text(),/fill="white"/);
+    assert((await source.text()).includes(run('scene.markup')));
+    ui.undo.click();
+  }
+  // An isolated COOH label must not turn into HCOOH when copied.
+  const {x,y}=run('scene.points[10]');
+  drag({x:x-40,y:y-30},{x:x+40,y:y+30});
+  key('c',{metaKey:true});
+  const fragment=await source.text();
+  assert.match(fragment,/>COOH<\/text>/);
+  assert.doesNotMatch(fragment,/<rect|<path|<circle/);
+  assert.equal((fragment.match(/<text /g)||[]).length,1);
+  assert.equal(graph(),aspirin);
+  console.log('OK · Portapapeles PNG, fondo transparente, selección y grupos abreviados');
+}
+testCopy().catch(error=>{console.error(error);process.exitCode=1});
