@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Trazo · Química orgánica</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 28 9V23L16 30 4 23V9Z' stroke='black' fill='white' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <style>
 #menu{max-height:calc(100dvh - var(--header) - 8px);overflow-y:auto;overscroll-behavior:contain}
 #menu .projects{display:flex;align-items:center;gap:12px;padding:0 10px;height:40px;border-radius:8px;font-size:.9rem;font-weight:500;color:inherit;text-decoration:none}
@@ -16,8 +16,7 @@
 <body>
 <header>
  <div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"><path d="M17 3 30 10.5V25.5L17 33 4 25.5V10.5Z"/><path d="M9 13 17 8M25 13V22M9 23 17 28" stroke-linecap="round"/><circle cx="30" cy="10.5" r="4" fill="currentColor" stroke="white" stroke-width="1"/></svg><div class="brandText">Trazo<span class="signature" aria-label="Álvaro Iregui"><span>∆</span>lvaro Iregu<span class="lastI">i</span></span></div></div>
- <span class="divider"></span>
- <label class="doc" title="Cambiar nombre"><input id="name" aria-label="Nombre del dibujo" maxlength="140" value="Aspirina" spellcheck="false"><span data-icon="pencil"></span></label>
+ <button id="new" title="Nueva molécula (N)" aria-keyshortcuts="N">Nueva</button>
  <div class="switch" aria-label="Representación">
   <button id="skeleton" aria-pressed="true"><span data-icon="chain"></span>Esquelética</button>
   <button id="semi" aria-pressed="false"><span class="chem">CH₃</span>Semidesarrollada</button>
@@ -27,7 +26,6 @@
   <button id="undo" data-icon="undo" title="Deshacer (Ctrl/⌘ Z)" aria-label="Deshacer"></button>
   <button id="redo" data-icon="redo" title="Rehacer (Ctrl/⌘ Mayús Z)" aria-label="Rehacer"></button>
   <span class="divider"></span>
-  <button id="new" title="Nuevo dibujo (N)"><span data-icon="new"></span><span>Nuevo</span></button>
   <button id="export" aria-expanded="false"><span data-icon="download"></span>Exportar<span data-icon="chev"></span></button>
  </div>
 </header>
@@ -100,10 +98,10 @@
  <p><b>Átomos</b> · Elige un símbolo y pulsa un vértice para sustituir el átomo. Los hidrógenos se ajustan solos.</p>
  <p><b>Anillos y grupos</b> · Selecciona uno y pulsa un átomo para unirlo. Si pulsas en un hueco, se crea un ejemplo independiente. Para formar una cetona, pulsa un carbono con dos enlaces simples a otros carbonos.</p>
  <p><b>Edición</b> · Con el puntero, arrastra un átomo, un enlace para mover la molécula o el fondo para desplazar la vista. Pulsa para seleccionar y usa Supr para borrar. Usa la rueda o dos dedos para cambiar el zoom.</p>
- <p><b>Generar nombre</b> · Pulsa el botón junto a la fórmula para nombrar una molécula. Puedes copiar el resultado o usarlo como título del dibujo. El generador cubre los casos habituales de ESO y omite la estereoquímica.</p>
- <p><b>Atajos</b> · 1, 2, 3 para enlaces, V para seleccionar, E para borrar, F para centrar y Esc para volver al puntero.</p>
+ <p><b>Generar nombre</b> · Pulsa el botón junto a la fórmula para nombrar una molécula. Puedes copiar el resultado. El generador cubre los casos habituales de ESO y omite la estereoquímica.</p>
+ <p><b>Atajos</b> · 1, 2, 3 para enlaces, V para seleccionar, E para borrar, N para una nueva molécula, F para centrar y Esc para volver al puntero.</p>
  <p>El dibujo se guarda automáticamente en este navegador. En Exportar puedes guardar una copia editable y volver a abrirla.</p>
- <button id="example">Cargar ejemplo de aspirina</button>
+ <button id="example">Cargar ejemplo inicial</button>
 </dialog>
 <dialog id="namePanel" aria-labelledby="generatedName">
  <button class="close" id="closeName" data-icon="x" aria-label="Cerrar nombre"></button>
@@ -111,7 +109,7 @@
  <svg id="nameDiagram" aria-label="Estructura de la molécula" role="img"></svg>
  <h2 id="generatedName"></h2>
  <p id="nameNote"></p>
- <div id="nameActions"><button id="copyName">Copiar nombre</button><button id="applyName">Usar como título</button></div>
+ <div id="nameActions"><button id="copyName">Copiar nombre</button></div>
 </dialog>
-<script src="chem.js"></script><script src="abreviada.js"></script><script src="layout.js"></script><script src="nombres.js"></script><script src="editor.js"></script>
+<script src="chem.js?v=2"></script><script src="abreviada.js"></script><script src="layout.js"></script><script src="nombres.js?v=2"></script><script src="editor.js?v=2"></script>
 </body></html>

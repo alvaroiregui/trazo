@@ -4,11 +4,11 @@ Editor de moléculas orgánicas para Física y Química. Dibuja una estructura y
 
 [**Abrir Trazo**](https://alvaroiregui.github.io/trazo/)
 
-<a href="https://alvaroiregui.github.io/trazo/"><img src="https://alvaroiregui.github.io/img/trazo.jpg" width="720" alt="Estructura de la aspirina en Trazo, con la paleta de anillos y grupos funcionales."></a>
+<a href="https://alvaroiregui.github.io/trazo/"><img src="https://alvaroiregui.github.io/img/trazo.jpg" width="720" alt="Ejemplo inicial en Trazo, con la paleta de anillos y grupos funcionales."></a>
 
 ## Primer dibujo · ¿Dónde está el doble enlace de la propanona?
 
-1. Pulsa **Nuevo** y elige **Cetona** en **Grupos funcionales**.
+1. Pulsa **Nueva** y elige **Cetona** en **Grupos funcionales**.
 2. Pulsa sobre el lienzo para colocar la molécula. Elige **Lineal** y **Abreviada** para ver CH₃–CO–CH₃.
 3. Cambia a **Semidesarrollada** para ver el doble enlace con el oxígeno o a **Esquelética** para ver el esqueleto carbonado.
 4. Pulsa **Generar nombre** para comprobar que se trata de la propanona.

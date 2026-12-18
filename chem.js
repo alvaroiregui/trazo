@@ -4,7 +4,7 @@ const groups=[
  ['alcohol','Alcohol','–OH'],['aldehyde','Aldehído','–CHO'],['ketone','Cetona','–CO–'],['acid','Ácido carboxílico','–COOH'],
  ['ester','Éster','–COO–'],['ether','Éter','–O–'],['amine','Amina','–NH₂'],['amide','Amida','–CONH₂']
 ];
-const molecules={blank:()=>({atoms:[],bonds:[],name:'Sin título'})};
+const molecules={blank:()=>({atoms:[],bonds:[],name:'Molécula'})};
 let g, semi=false, abbreviated=false;
 const rad=Math.PI/180,deg=180/Math.PI;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -94,7 +94,7 @@ function group(p,i,key,dir,side=1){
  if(key==='ester')add(t,a)
 }
 function aspirin(){
- g=molecules.blank();g.name='Aspirina';
+ g=molecules.blank();
  const ids=ring({x:0,y:0},6,true,0);
  const o=add(ids[4],-120,'O'),c=add(o,180);
  add(c,-120,'O',2);add(c,120);

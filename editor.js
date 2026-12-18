@@ -1,9 +1,8 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const icons={
- pencil:'M15 5l4 4M4 20l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L5 15z',
  chain:'M2 16l7-9 7 9 6-8',undo:'M8 5 3 10l5 5M3 10h11a5 5 0 0 1 0 10h-3',
- redo:'m16 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h3',new:'M14 2H5v20h14V7zM14 2v5h5m-7 4v7m-3.5-3.5h7',
+ redo:'m16 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h3',
  download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',chev:'M6 9l6 6 6-6',
  pointer:'M4.6 3.2 20.7 12l-7.5 1.4-3.4 7.4Z',
  erase:'M3 14 14 3a1.8 1.8 0 0 1 2.5 0L22 8.5a1.8 1.8 0 0 1 0 2.5L12 21H8l-5-5a1.4 1.4 0 0 1 0-2Zm4-4 9 7m-6 4h11',
@@ -13,7 +12,7 @@ const icons={
  save:'M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-8h10v8',folder:'M2 19V5h8l2 3h9v11z',x:'M5 5l14 14M5 19 19 5',ring:'M12 2 21 7v10l-9 5-9-5V7Z'
 };
 document.querySelectorAll('[data-icon]').forEach(x=>{
- const k=x.dataset.icon,s=({pencil:15,chev:16,chain:22,one:22,two:22,three:22,pointer:23,erase:21,ring:22,dots:22})[k]||19;
+ const k=x.dataset.icon,s=({chev:16,chain:22,one:22,two:22,three:22,pointer:23,erase:21,ring:22,dots:22})[k]||19;
  x.innerHTML='<svg aria-hidden="true" width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="'+(k==='pointer'?'currentColor':'none')+'" stroke="currentColor" stroke-width="'+(k==='dots'?3:k==='pointer'?1.5:1.85)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>'
 });
 ['Ciclopropano','Ciclobutano','Ciclopentano','Ciclohexano','Benceno'].forEach((name,j)=>{
@@ -48,15 +47,6 @@ $('export').onclick=()=>{let open=$('menu').hidden;closePop();$('menu').hidden=!
 $('mobile').onclick=()=>{let open=!$('palette').classList.contains('show');closePop();$('palette').classList.toggle('show',open)};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.popup,#export,#mobile,#palette,#more'))closePop()});
 $('help').onclick=()=>$('guide').showModal();$('guide').querySelector('.close').onclick=()=>$('guide').close();
-function syncName(){
- $('name').value=g.name;$('name').title=g.name;$('name').style.width=Math.max(32,Math.ceil(measure(g.name))+4)+'px'
-}
-const fontCanvas=document.createElement('canvas').getContext('2d');
-function measure(s){fontCanvas.font=getComputedStyle($('name')).font||'16px Arial';return fontCanvas.measureText(s).width}
-$('name').oninput=e=>{e.target.style.width=Math.max(32,measure(e.target.value)+4)+'px'};
-$('name').onfocus=e=>e.target.select();
-$('name').onchange=e=>{let old=structuredClone(g);g.name=e.target.value.trim()||'Sin título';commit(old)};
-$('name').onkeydown=e=>{if(e.key==='Enter'||e.key==='Escape'){if(e.key==='Escape')syncName();e.target.blur()}};
 function saveLocal(){try{localStorage.setItem(storageKey,JSON.stringify({g,semi,abbreviated}))}catch{}}
 function geometry(){
  let w=board.clientWidth,h=board.clientHeight,side=small()?0:$('palette').offsetWidth-$('tools').offsetWidth;
@@ -85,7 +75,6 @@ function render(){
  $('skeleton').setAttribute('aria-pressed',!semi);$('semi').setAttribute('aria-pressed',semi&&!abbreviated);$('abbr').setAttribute('aria-pressed',abbreviated);
  ['svg','png','copy'].forEach(k=>$(k).disabled=!g.atoms.length);
  for(const id of ['linear','angles'])$(id).setAttribute('aria-pressed',g.layout===id);
- syncName()
 }
 function fit(){
  zoom=1;let room=geometry();
@@ -137,7 +126,7 @@ function magnify(z,p){
  view()
 }
 $('fit').onclick=fit;$('in').onclick=()=>magnify(zoom*1.2);$('out').onclick=()=>magnify(zoom/1.2);$('percent').onclick=()=>magnify(1);
-window.addEventListener('resize',()=>{syncName();fit()});
+window.addEventListener('resize',fit);
 function local(e){let r=board.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
 function world(p){return {x:center.x+(p.x-origin.x)/scale,y:center.y+(p.y-origin.y)/scale}}
 board.addEventListener('wheel',e=>{e.preventDefault();magnify(zoom*Math.exp(-e.deltaY*.002),local(e))},{passive:false});
@@ -328,8 +317,6 @@ $('generateName').onclick=()=>{
  $('nameKind').textContent=result.error?'Nomenclatura':result.family+' · '+properties().formula;
  $('nameNote').textContent=result.error||[result.also?'También se conoce como '+result.also+'.':'','El nombre no incluye estereoquímica.'].filter(Boolean).join(' ');
  $('nameActions').hidden=!!result.error;
- $('applyName').disabled=(result.name?.length||0)>140;
- $('applyName').title=$('applyName').disabled?'El título admite hasta 140 caracteres.':'Cambiar el título del dibujo';
  $('copyName').textContent='Copiar nombre';
  namePanel.showModal()
 };
@@ -345,8 +332,4 @@ $('copyName').onclick=async()=>{
   const selectedText=window.getSelection();selectedText.removeAllRanges();selectedText.addRange(range);
   $('nameNote').textContent='Copia el texto seleccionado con Ctrl+C o ⌘C.'
  }
-};
-$('applyName').onclick=()=>{
- const old=structuredClone(g);g.name=$('generatedName').textContent;
- namePanel.close();commit(old);notify('Título actualizado')
 };

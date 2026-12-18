@@ -3,7 +3,7 @@
 // Reject unsupported patterns instead of naming a partial structure.
 function organicName(m){
  const fail=reason=>({error:reason});
- const unsupported='Esta estructura queda fuera de las reglas de nomenclatura disponibles. Puedes asignarle un título manualmente en Trazo.';
+ const unsupported='Esta estructura queda fuera de las reglas de nomenclatura disponibles.';
  if(!m.atoms.length)return fail('Dibuja una molécula antes de generar su nombre.');
  if(!valid(m)||m.atoms.length>80)return fail(unsupported);
  const atoms=m.atoms,ids=atoms.map((_,i)=>i),el=i=>atoms[i].el,C=i=>el(i)==='C';

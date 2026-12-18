@@ -8,6 +8,12 @@ for (const file of ['chem', 'abreviada', 'layout', 'nombres']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file + '.js'), 'utf8'), env);
 }
 
+// The first drawing is anonymous until the user asks for its name.
+vm.runInContext('aspirin()', env);
+assert.equal(vm.runInContext('properties().formula', env), 'C₉H₈O₄');
+assert.equal(vm.runInContext('g.name', env), 'Molécula');
+assert.match(vm.runInContext('organicName(g).also', env), /aspirina/);
+
 const examples = [
   ['alcohol', 'metanol', 'CH₃ OH'],
   ['aldehyde', 'etanal', 'CH₃ CHO'],
