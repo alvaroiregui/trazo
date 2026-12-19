@@ -13,7 +13,17 @@ Editor de moléculas orgánicas para Física y Química. Dibuja una estructura y
 3. Cambia a **Semidesarrollada** para ver el doble enlace con el oxígeno o a **Esquelética** para ver el esqueleto carbonado.
 4. Pulsa **Generar nombre** para comprobar que se trata de la propanona.
 
-También puedes dibujar enlaces simples, dobles y triples, añadir anillos y grupos funcionales y alternar entre cadenas lineales y en zigzag. El generador de nombres cubre estructuras sencillas de nivel escolar y no asigna estereoquímica.
+También puedes dibujar enlaces simples, dobles y triples, añadir anillos y grupos funcionales y alternar entre cadenas lineales y en zigzag. El generador de nombres utiliza los enlaces del dibujo, por lo que funciona igual en las tres vistas.
+
+## Nomenclatura de ESO y Bachillerato
+
+Trazo reconoce cadenas ramificadas, dobles y triples enlaces, ciclos, derivados del benceno y combinaciones de varios grupos funcionales. También admite algunos heterociclos sencillos, anillos independientes, amidas con sustituyentes en el nitrógeno, diésteres con radicales iguales y ácidos con varios grupos carboxilo.
+
+En algunos casos verás un segundo nombre habitual en clase, como **p-dimetilbenceno** para **1,4-dimetilbenceno**. Cuando las reglas de elección de cadena dan resultados distintos, Trazo muestra primero la cadena más larga y señala la alternativa que prioriza las insaturaciones.
+
+El generador es una ayuda didáctica. No asigna estereoquímica y tiene límites de 80 átomos dibujados, 20 carbonos en la cadena principal y 12 átomos por anillo. Quedan fuera los ciclos fusionados o con puentes, los compuestos de azufre y algunas combinaciones de grupos. Para nombrar una molécula cuando hay varias, haz doble clic en ella y pulsa **Nombre**.
+
+La [Guía breve de nomenclatura orgánica](https://quimicaorganica.org/media/kunena/attachments/28153/Guia-breu_CAT_7es_2_20211215.pdf) y el [Libro Azul de la IUPAC](https://iupac.qmul.ac.uk/BlueBook/P6.html) recogen los criterios generales.
 
 ## Hacer una variante de una molécula
 
@@ -34,7 +44,7 @@ Para seleccionar todo el dibujo, usa Ctrl/⌘ A. Para desplazar el lienzo, arras
 
 Descarga el repositorio, descomprime el ZIP y abre `index.html`. La aplicación usa HTML, CSS y JavaScript sin dependencias externas.
 
-Para ejecutar las pruebas con Node.js 20 o posterior, usa `node tests/editor.cjs` y `node tests/selection.cjs`.
+Para ejecutar las pruebas con Node.js 20 o posterior, usa `node tests/editor.cjs`, `node tests/selection.cjs` y `node tests/nombres.cjs`.
 
 ---
 
