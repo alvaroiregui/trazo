@@ -1,12 +1,8 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const icons={
- sheet:'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h6',
- refresh:'M20 5v5h-5M4 19v-5h5M5 9a7.6 7.6 0 0 1 14.7 1M19 15A7.6 7.6 0 0 1 4.3 14',
- print:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1',
  image:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 17l5-5 4 4 5-6 4 5M8 8h.5',
  trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
- tag:'M3 3h9l10 10-9 9L3 12ZM8 8h.1',
  chain:'M2 16l7-9 7 9 6-8',undo:'M8 5 3 10l5 5M3 10h11a5 5 0 0 1 0 10h-3',
  redo:'m16 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h3',
  download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',chev:'M6 9l6 6 6-6',
@@ -53,7 +49,7 @@ $('export').onclick=()=>{let open=$('menu').hidden;closePop();$('menu').hidden=!
 $('mobile').onclick=()=>{let open=!$('palette').classList.contains('show');closePop();$('palette').classList.toggle('show',open)};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.popup,#export,#mobile,#palette,#more'))closePop()});
 $('help').onclick=()=>$('guide').showModal();$('guide').querySelector('.close').onclick=()=>$('guide').close();
-function saveLocal(){if(suspendedCanvas)return;try{localStorage.setItem(storageKey,JSON.stringify({g,semi,abbreviated}))}catch{}}
+function saveLocal(){try{localStorage.setItem(storageKey,JSON.stringify({g,semi,abbreviated}))}catch{}}
 function geometry(){
  let w=board.clientWidth,h=board.clientHeight,side=small()?0:$('palette').offsetWidth-$('tools').offsetWidth;
  origin={x:(w-side)/2,y:(h-(small()?(tiny()?10:96):20))/2};
@@ -70,13 +66,6 @@ function view(){
 }
 function render(){
  scene=diagram();$('drawing').innerHTML=scene.markup;view();
- const stats=properties();$('stats').hidden=!g.atoms.length;
- if(g.atoms.length&&component(0).size!==g.atoms.length){
-  const found=new Set();let total=0;
-  g.atoms.forEach((v,i)=>{if(!found.has(i)){total++;for(const j of component(i).keys())found.add(j)}});
-  stats.formula=total+' estructuras';$('mass').hidden=true;$('stats').querySelector('.divider').hidden=true;
- }else{$('mass').hidden=false;$('stats').querySelector('.divider').hidden=false}
- $('formula').textContent=stats.formula;$('mass').textContent=stats.mass+' g/mol';
  $('undo').disabled=!historyBack.length;$('redo').disabled=!historyNext.length;
  $('skeleton').setAttribute('aria-pressed',!semi);$('semi').setAttribute('aria-pressed',semi&&!abbreviated);$('abbr').setAttribute('aria-pressed',abbreviated);
  ['svg','png','copy'].forEach(k=>$(k).disabled=!g.atoms.length);
@@ -108,28 +97,6 @@ $('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);
 $('new').onclick=()=>{const old=g;g=molecules.blank();commit(old,true);setTool('1')};
 $('example').onclick=()=>{const old=g;aspirin();commit(old,true);setTool('select');$('guide').close()};
 let alternate=null;
-// A worksheet edit has its own canvas and undo stacks. Keep the original
-// references untouched, including any selection, view and redo history.
-let suspendedCanvas=null;
-function beginExercise(graph,mode){
- if(suspendedCanvas)return;
- cancel();
- suspendedCanvas={g,semi,abbreviated,tool,selection,alternate,historyBack,historyNext,center,zoom};
- g=structuredClone(graph);semi=mode!=='skeleton';abbreviated=mode==='abbr';
- historyBack=[];historyNext=[];alternate=null;
- $('toast').hidden=true;
- setTool('select');render();fit()
-}
-function endExercise(){
- if(!suspendedCanvas)return;
- cancel();
- const saved=suspendedCanvas;
- suspendedCanvas=null;
- ({g,semi,abbreviated,alternate,historyBack,historyNext,center,zoom}=saved);
- $('toast').hidden=true;
- setTool(saved.tool);selection=saved.selection;render()
-}
-
 for(const mode of ['linear','angles'])$(mode).onclick=()=>{
  const before=structuredClone(g);
  alternate=null;arrange(mode);closePop();commit(before,true);
@@ -202,12 +169,7 @@ function selectionBounds(ids){
  return {l:l-pad,r:r+pad,t:t-pad,b:b+pad}
 }
 function selectAtoms(ids){
- selection=null;
- if(ids.size){
-  const first=ids.values().next().value,whole=component(first);
-  selection={ids,complete:whole.size===ids.size&&[...ids].every(i=>whole.has(i))};
-  $('selectionName').hidden=!selection.complete
- }
+ selection=ids.size?{ids}:null;
  highlight(selection)
 }
 function selectionBox({l,r,t,b},drawing=false){
@@ -237,10 +199,10 @@ function subset(ids){
  }
  return {...g,atoms,bonds}
 }
-// The diagram and formula renderers read g. Restore it before any UI update.
-function describePart(part){
+// Measure a fragment with the hydrogen labels it will have after duplication.
+function fragmentBounds(part){
  const original=g;
- try{g=part;return {picture:diagram(),formula:properties().formula}}
+ try{g=part;return diagram()}
  finally{g=original}
 }
 function duplicateSelection(){
@@ -250,7 +212,7 @@ function duplicateSelection(){
   notify('No hay espacio para otra copia en este dibujo.');return
  }
  // Leave room for hidden atoms as well, so switching views stays safe.
- const copy=describePart(part).picture,room=geometry();
+ const copy=fragmentBounds(part),room=geometry();
  const dx=Math.max(scene.r,...g.atoms.map(a=>a.x))-Math.min(copy.l,...part.atoms.map(a=>a.x))+100;
  const dy=Math.max(scene.b,...g.atoms.map(a=>a.y))-Math.min(copy.t,...part.atoms.map(a=>a.y))+100;
  const beside=(copy.r+dx-scene.l)/room.w<=(copy.b+dy-scene.t)/room.h;
@@ -271,7 +233,6 @@ function deleteSelection(){
 }
 $('duplicate').onclick=duplicateSelection;
 $('deleteSelection').onclick=deleteSelection;
-$('selectionName').onclick=()=>$('generateName').click();
 function highlight(hit,preview=''){
  if(selection?.ids){
   const box=selectionBounds(selection.ids);
@@ -419,7 +380,7 @@ board.onpointerdown=down;board.onpointermove=move;board.onpointerup=up;
 function cancel(){if(drag){g=drag.before;drag=null;render()}touchpoints.clear();pinch=null}
 board.onpointercancel=cancel;board.onpointerleave=()=>{if(!drag)highlight(selection)};
 document.addEventListener('keydown',e=>{
- if(e.target.tagName==='INPUT'||$('guide').open||$('namePanel').open||$('sheetSettings').open||$('worksheet').hidden===false)return;
+ if(e.target.tagName==='INPUT'||$('guide').open)return;
  const k=e.key.toLowerCase();
  if(k==='escape'){cancel();setTool('select');return}
  if(drag)return;
@@ -433,7 +394,7 @@ document.addEventListener('keydown',e=>{
  if(k==='delete'||k==='backspace'){
   if(selection){e.preventDefault();deleteSelection()}return
  }
- if(k==='f')fit();if(k==='n'&&!suspendedCanvas)$('new').click();if(k==='?')$('help').click();
+ if(k==='f')fit();if(k==='n')$('new').click();if(k==='?')$('help').click();
  const map={v:'select',e:'erase',c:'C',o:'O',1:'1',2:'2',3:'3'};
  if(map[k])setTool(map[k])
 });
@@ -482,42 +443,3 @@ $('file').onchange=async e=>{
 aspirin();
 try{let data=JSON.parse(localStorage.getItem(storageKey));if(valid(data?.g)){g=data.g;abbreviated=data.abbreviated===true;semi=abbreviated||!!data.semi}}catch{}
 render();fit();setTool(g.atoms.length?'select':'1');
-
-const namePanel=$('namePanel');
-$('generateName').onclick=()=>{
- closePop();
- const part=selection?.complete?subset(selection.ids):g;
- const result=organicName(part);
- const {picture,formula}=part===g?{picture:scene,formula:properties().formula}:describePart(part);
- const drawing=$('nameDiagram');
- drawing.style.display=result.error?'none':'block';
- if(!result.error){
-  const {l,t,w,h,markup}=picture;
-  drawing.setAttribute('viewBox',[l-8,t-8,w+16,h+16].join(' '));
-  drawing.style.width=Math.min(w+16,420)+'px';
-  drawing.style.height=Math.min(h+16,170)+'px';
-  drawing.innerHTML=markup;
- }else drawing.replaceChildren();
- $('generatedName').textContent=result.name||'Nombre no disponible';
- $('nameKind').textContent=result.error?'Nomenclatura':result.family+' · '+formula;
- const message=part===g&&g.atoms.length&&!small()&&component(0).size<g.atoms.length?'Haz doble clic en un átomo o enlace para seleccionar una sola molécula y pulsa «Nombre».':result.error;
- const extra=result.school?'En ejercicios que priorizan las insaturaciones se obtiene '+result.school+'.':
-  result.also?'También se conoce como '+result.also+'.':'';
- $('nameNote').textContent=message||[extra,result.checked?'Se han comprobado la estructura y la cadena principal.':'','El nombre no incluye estereoquímica.'].filter(Boolean).join(' ');
- $('nameActions').hidden=!!result.error;
- $('copyName').textContent='Copiar nombre';
- namePanel.showModal()
-};
-$('closeName').onclick=()=>namePanel.close();
-namePanel.addEventListener('click',e=>{
- const rect=namePanel.getBoundingClientRect();
- if(e.target===namePanel&&(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom))namePanel.close()
-});
-$('copyName').onclick=async()=>{
- try{await navigator.clipboard.writeText($('generatedName').textContent);$('copyName').textContent='Copiado'}
- catch{
-  const range=document.createRange();range.selectNodeContents($('generatedName'));
-  const selectedText=window.getSelection();selectedText.removeAllRanges();selectedText.addRange(range);
-  $('nameNote').textContent='Copia el texto seleccionado con Ctrl+C o ⌘C.'
- }
-};

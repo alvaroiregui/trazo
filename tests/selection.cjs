@@ -48,18 +48,12 @@ for (const mode of ['skeleton','semi','abbr']) {
   drag({x:box.r+30,y:box.b+30},{x:box.l-30,y:box.t-30});
   assert.equal(run('selection.ids.size'),13);
   assert.equal(ui.selectionMenu.hidden,false);
-  assert.equal(ui.selectionName.hidden,false);
   assert.equal(graph(),aspirin);
   ui.duplicate.click();
   const pair=graph();
-  assert.equal(ui.formula.textContent,'2 estructuras');
   assert(run('valid(g)&&component(0).size===13&&component(13).size===13'));
   assert(run('selection.ids.has(13)&&!selection.ids.has(0)'));
   assert(run('g.bonds.slice(13).every(({a,b,n},i)=>a===13+g.bonds[i].a&&b===13+g.bonds[i].b&&n===g.bonds[i].n)'));
-  ui.selectionName.click();
-  assert.match(ui.nameNote.textContent,/aspirina/);
-  assert.match(ui.nameKind.textContent,/C₉H₈O₄/);
-  ui.closeName.click();
   assert.equal(graph(),pair);
   const {x,y}=run('scene.points[13]');
   drag({x,y},{x:x+20,y:y+30});
@@ -80,37 +74,9 @@ for (const mode of ['skeleton','semi','abbr']) {
   ui.undo.click();ui.undo.click();
   assert.equal(graph(),aspirin);
 }
-// A teacher's worksheet edit must not consume the main undo/redo history,
-// alter the current selection or write the worksheet into the saved drawing.
-{
-  ui.board.ondblclick(pointer(run('scene.points[0]')));
-  const state=()=>run('JSON.stringify([g,semi,abbreviated,tool,selection,zoom,center,historyBack,historyNext])');
-  const before=state();
-  let writes=0;
-  env.localStorage={setItem(){writes++}};
-  run(`beginExercise({name:'Molécula',atoms:[{el:'C',x:0,y:0},{el:'C',x:100,y:0}],bonds:[{a:0,b:1,n:1}]},'semi')`);
-  assert(ui.undo.disabled&&ui.redo.disabled);
-  key('2');
-  const mid=pointer({x:50,y:0});
-  ui.board.onpointerdown(mid);ui.board.onpointerup(mid);
-  assert.equal(run('organicName(g).name'),'eteno');
-  ui.undo.click();
-  assert.equal(run('organicName(g).name'),'etano');
-  ui.redo.click();
-  ui.skeleton.click();
-  const manual=run(`worksheets.draw({graph:g,manual:true},'skeleton').graph`);
-  assert.equal(JSON.stringify(manual),graph());
-  run('endExercise()');
-  assert.equal(state(),before);
-  assert.equal(run('selection.ids.size'),13);
-  assert.equal(writes,0);
-  delete env.localStorage;
-  key('Escape');
-}
 const {x,y}=run('scene.points[10]');
 drag({x:x-40,y:y-30},{x:x+40,y:y+30});
 assert.equal(run('selection.ids.size'),3);
-assert(ui.selectionName.hidden);
 key('d',{metaKey:true});
 assert(run('valid(g)&&g.atoms.length===16&&component(13).size===3'));
 key('Backspace');
@@ -128,7 +94,7 @@ for (const options of [{pointerType:'touch'},{shiftKey:true},{button:1}]) {
   assert(ui.selectionMenu.hidden);
   assert.equal(graph(),aspirin);
 }
-console.log('OK · Selección, copia, nombre, movimiento, borrado, historial y desplazamiento');
+console.log('OK · Selección, copia, movimiento, borrado, historial y desplazamiento');
 
 // Capture the SVG supplied to the PNG encoder and the clipboard format.
 async function testCopy(){

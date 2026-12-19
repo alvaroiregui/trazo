@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Trazo · Química orgánica</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 28 9V23L16 30 4 23V9Z' stroke='black' fill='white' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=5">
-<link rel="stylesheet" href="ficha.css?v=2">
+<link rel="stylesheet" href="style.css?v=6">
 <style>
 #menu{max-height:calc(100dvh - var(--header) - 8px);overflow-y:auto;overscroll-behavior:contain}
 #menu .projects{display:flex;align-items:center;gap:12px;padding:0 10px;height:40px;border-radius:8px;font-size:.9rem;font-weight:500;color:inherit;text-decoration:none}
@@ -17,7 +16,6 @@
 <body>
 <header>
  <div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"><path d="M17 3 30 10.5V25.5L17 33 4 25.5V10.5Z"/><path d="M9 13 17 8M25 13V22M9 23 17 28" stroke-linecap="round"/><circle cx="30" cy="10.5" r="4" fill="currentColor" stroke="white" stroke-width="1"/></svg><div class="brandText">Trazo<span class="signature" aria-label="Álvaro Iregui"><span>∆</span>lvaro Iregu<span class="lastI">i</span></span></div></div>
- <div id="editingLabel"><span>Ejercicio </span><b id="editNumber"></b></div>
  <div class="switch" aria-label="Representación">
   <button id="skeleton" aria-pressed="true"><span data-icon="chain"></span>Esquelética</button>
   <button id="semi" aria-pressed="false"><span class="chem">CH₃</span>Semidesarrollada</button>
@@ -27,8 +25,6 @@
   <button id="undo" data-icon="undo" title="Deshacer (Ctrl/⌘ Z)" aria-label="Deshacer"></button>
   <button id="redo" data-icon="redo" title="Rehacer (Ctrl/⌘ Mayús Z)" aria-label="Rehacer"></button>
   <span class="divider"></span>
-  <button id="cancelExercise">Cancelar</button>
-  <button id="saveExercise" class="sheetPrimary" title="Guardar en la ficha">Guardar</button>
   <button id="new" title="Nueva molécula (N)" aria-keyshortcuts="N">Nueva</button>
   <button id="export" aria-expanded="false"><span data-icon="download"></span>Exportar<span data-icon="chev"></span></button>
  </div>
@@ -40,7 +36,6 @@
  <div id="selectionMenu" class="float" role="group" aria-label="Acciones de la selección" hidden>
   <button id="duplicate" title="Duplicar (Ctrl/⌘ D)" aria-keyshortcuts="Control+D Meta+D"><span data-icon="copy"></span>Duplicar</button>
   <button id="copySelection" title="Copiar selección como PNG transparente (Ctrl/⌘ C)" aria-keyshortcuts="Control+C Meta+C"><span data-icon="image"></span>Copiar imagen</button>
-  <button id="selectionName" title="Generar nombre de esta molécula"><span data-icon="tag"></span>Nombre</button>
   <span class="divider"></span>
   <button id="deleteSelection" title="Borrar selección (Supr)" aria-keyshortcuts="Delete Backspace"><span data-icon="trash"></span>Borrar</button>
  </div>
@@ -80,8 +75,6 @@
   <span class="divider"></span>
   <button id="fit" data-icon="fit" title="Centrar y ajustar (F)" aria-label="Centrar y ajustar"></button>
  </div>
- <div id="stats" class="float"><strong id="formula"></strong><span class="divider"></span><span id="mass"></span><span class="divider nameDiv"></span><button id="generateName" title="Generar nombre" aria-label="Generar nombre"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h8l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.2"/></svg><span>Generar </span>nombre</button></div>
- <button class="float" id="openSheet" title="Generar ficha" aria-haspopup="dialog" aria-label="Generar ficha"><span data-icon="sheet"></span><span>Generar ficha</span></button>
  <button class="float" id="help" title="Cómo dibujar (?)" aria-label="Ayuda">?</button>
  <button class="float" id="mobile" data-icon="ring" aria-label="Disposición, anillos y grupos funcionales"></button>
  <div id="toast" role="status" hidden></div>
@@ -110,66 +103,15 @@
  <p><b>Átomos</b> · Elige un símbolo y pulsa un vértice para sustituir el átomo. Los hidrógenos se ajustan solos.</p>
  <p><b>Anillos y grupos</b> · Selecciona uno y pulsa un átomo para unirlo. Si pulsas en un hueco, se crea un ejemplo independiente. Para formar una cetona, pulsa un carbono con dos enlaces simples a otros carbonos.</p>
  <p><b>Seleccionar</b> · Con el puntero (V), arrastra el ratón desde un hueco para rodear lo que quieras duplicar, mover o borrar. Haz doble clic en un átomo o enlace para seleccionar la molécula entera. Pulsa Esc para soltarla.</p>
- <p><b>Duplicar</b> · Pulsa «Duplicar» o Ctrl/⌘ D. Arrastra la copia por el recuadro para colocarla. Si seleccionas una sola molécula completa, «Nombre» te permite identificarla aunque haya otras en el lienzo.</p>
+ <p><b>Duplicar</b> · Pulsa «Duplicar» o Ctrl/⌘ D. Arrastra la copia por el recuadro para colocarla.</p>
  <p><b>Copiar imagen</b> · Pulsa «Copiar imagen» en el recuadro o usa Ctrl/⌘ C. Se copia solo la selección como PNG con fondo transparente, independientemente de los ajustes de «Exportar».</p>
  <p><b>Edición</b> · Arrastra un átomo para moverlo o un enlace para mover toda la molécula. Usa Supr para borrar la selección. Para desplazar la vista, arrastra el fondo con Mayús o con un dedo. Usa la rueda o dos dedos para cambiar el zoom.</p>
- <p><b>Generar nombre</b> · Pulsa el botón junto a la fórmula para nombrar una molécula. Puedes copiar el resultado. El generador reconoce estructuras de ESO y Bachillerato. En hidrocarburos de cadena abierta reconstruye la estructura a partir del nombre y comprueba la cadena principal. En algunos casos muestra también el nombre habitual en clase. No distingue estereoisómeros.</p>
- <p><b>Generar ficha</b> · Elige cantidad, cadenas, longitudes y funciones. Pulsa el lápiz de un ejercicio para editarlo y «Guardar» para actualizar su solución. También puedes cambiar el ejercicio por otro, mostrar soluciones e imprimir. «Llevar al lienzo» sustituye el dibujo por las moléculas de la ficha. Puedes deshacerlo.</p>
  <p><b>Atajos</b> · 1, 2, 3 para enlaces, V para seleccionar, E para borrar, N para una nueva molécula, F para centrar y Esc para volver al puntero.</p>
  <p>El dibujo se guarda automáticamente en este navegador. En Exportar puedes guardar una copia editable y volver a abrirla.</p>
  <button id="example">Cargar ejemplo inicial</button>
 </dialog>
-<dialog id="namePanel" aria-labelledby="generatedName">
- <button class="close" id="closeName" data-icon="x" aria-label="Cerrar nombre"></button>
- <div id="nameKind"></div>
- <svg id="nameDiagram" aria-label="Estructura de la molécula" role="img"></svg>
- <h2 id="generatedName"></h2>
- <p id="nameNote"></p>
- <div id="nameActions"><button id="copyName">Copiar nombre</button></div>
-</dialog>
-<dialog id="sheetSettings" aria-labelledby="sheetTitle">
- <button class="close" id="cancelSheet" data-icon="x" aria-label="Cerrar"></button>
- <h2 id="sheetTitle">Generar ficha</h2>
- <div class="sheetScroll">
-  <fieldset><legend>Número de moléculas</legend><div class="choices" id="sheetCount"></div></fieldset>
-  <fieldset><legend>Tipo de cadena</legend><div class="choices" id="sheetShape"></div></fieldset>
-  <fieldset><legend>Longitud</legend><div class="choices" id="sheetLength"></div>
-   <p id="sheetSizes"></p>
-  </fieldset>
-  <fieldset><legend>Enlaces y funciones</legend>
-   <p>Combina las opciones que quieras. Los dobles y triples son enlaces C=C y C≡C fuera del anillo aromático.</p>
-   <div class="choices" id="sheetKind"></div>
-  </fieldset>
- </div>
- <p id="sheetAvailability" role="status"></p>
- <div class="sheetFooter">
-  <button id="resumeSheet" hidden>Ver última ficha</button>
-  <button id="makeSheet" class="sheetPrimary">Generar ficha</button>
- </div>
-</dialog>
-<div id="worksheet" hidden role="region" aria-label="Ficha de química orgánica">
- <div class="sheetBar">
-  <div class="sheetRow">
-   <strong id="sheetSummary"></strong>
-   <button id="configureSheet">Configurar</button>
-   <button id="shuffleSheet"><span data-icon="refresh"></span>Otras moléculas</button>
-   <button id="sendSheet" title="Sustituir el dibujo actual por estas moléculas. Puedes deshacerlo.">Llevar al lienzo</button>
-   <button id="printSheet" class="sheetPrimary"><span data-icon="print"></span>Imprimir / PDF</button>
-   <button id="exitSheet" aria-label="Cerrar ficha" title="Volver al editor" data-icon="x"></button>
-  </div>
-  <div class="sheetRow sheetOptions">
-   <select id="sheetTask" aria-label="Tipo de ejercicio">
-    <option value="name">Nombrar</option><option value="draw">Dibujar</option><option value="mix">Nombrar y dibujar</option>
-   </select>
-   <select id="sheetMode" aria-label="Representación">
-    <option value="semi">Semidesarrollada</option><option value="skeleton">Esquelética</option><option value="abbr">Abreviada</option>
-   </select>
-   <label><input id="sheetAnswers" type="checkbox"> Soluciones</label>
-  </div>
- </div>
- <div id="sheetPages"></div>
- <div id="sheetNotice" role="status" hidden></div>
-</div>
-<script src="chem.js?v=4"></script><script src="abreviada.js?v=2"></script><script src="layout.js"></script><script src="verificar.js?v=1"></script><script src="nombres.js?v=4"></script><script src="editor.js?v=8"></script>
-<script src="banco.js?v=2"></script><script src="ficha.js?v=2"></script>
+<script src="chem.js?v=5"></script>
+<script src="abreviada.js?v=3"></script>
+<script src="layout.js"></script>
+<script src="editor.js?v=9"></script>
 </body></html>

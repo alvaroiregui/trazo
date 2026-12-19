@@ -1,6 +1,6 @@
 "use strict";
 // An abbreviated label is a view of several real atoms. Keep the original
-// atom and bond indices so names, editing, exports and undo use the same graph.
+// atom and bond indices so editing, exports and undo use the same graph.
 function projectedStructure(){
  const points=g.atoms.slice(),owner=g.atoms.map((_,i)=>i),groups=new Map();
  if(!abbreviated)return {points,owner,groups,links:g.bonds};
@@ -59,7 +59,7 @@ function projectedStructure(){
  const links=g.bonds.map(({a,b,n})=>owner[a]===owner[b]?null:{a:owner[a],b:owner[b],n});
  return {points,owner,groups,links}
 }
-function compactLabel(i,projection,scaleText=1){
+function compactLabel(i,projection){
  const p=projection.points[i];
  let title=projection.groups.get(i)?.title;
  if(!title){
@@ -68,7 +68,7 @@ function compactLabel(i,projection,scaleText=1){
   const reverse=el!=='C'&&ns.length===1&&g.atoms[other(ns[0],i)].x>p.x+1;
   title=reverse?suffix+el:el+suffix
  }
- const size=23*scaleText;
+ const size=23;
  const width=Array.from(title).reduce((a,c)=>a+({C:.73,H:.73,O:.79,N:.73,I:.29,l:.23,r:.34,'₂':.42,'₃':.42,'₄':.42}[c]??.69),0)*size;
  const markup='<text x="'+p.x+'" y="'+(p.y+size*.35)+'" font-size="'+size+'">'+title+'</text>';
  return {cx:p.x,cy:p.y,rx:width/2+4,ry:size*.53,markup,title}

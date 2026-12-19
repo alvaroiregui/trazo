@@ -1,5 +1,5 @@
 "use strict";
-const valence={C:4,O:2,N:3,F:1,Cl:1,Br:1,I:1,S:2}, weights={C:12.011,H:1.008,N:14.007,O:15.999,F:18.998,Cl:35.45,Br:79.904,I:126.904,S:32.06};
+const valence={C:4,O:2,N:3,F:1,Cl:1,Br:1,I:1,S:2};
 const groups=[
  ['alcohol','Alcohol','–OH'],['aldehyde','Aldehído','–CHO'],['ketone','Cetona','–CO–'],['acid','Ácido carboxílico','–COOH'],
  ['ester','Éster','–COO–'],['ether','Éter','–O–'],['amine','Amina','–NH₂'],['amide','Amida','–CONH₂']
@@ -15,13 +15,6 @@ const edges=i=>g.bonds.filter(e=>e.a===i||e.b===i);
 const edge=(i,j)=>g.bonds.find(e=>e.a===i&&e.b===j||e.a===j&&e.b===i);
 const hCount=i=>valence[g.atoms[i].el]-edges(i).reduce((s,e)=>s+e.n,0);
 const sub=s=>String(s).replace(/[0-9]/g,k=>'₀₁₂₃₄₅₆₇₈₉'[k]);
-function properties(){
- let counts={C:0,H:0},mass=0;
- g.atoms.forEach(({el},i)=>{counts[el]=(counts[el]||0)+1;counts.H+=hCount(i)});
- const order=counts.C?['C','H',...Object.keys(counts).filter(k=>!['C','H'].includes(k)).sort()]:Object.keys(counts).sort();
- let formula=order.filter(k=>counts[k]).map(k=>{mass+=counts[k]*weights[k];return k+(counts[k]>1?sub(counts[k]):'')}).join('');
- return {formula,mass:mass.toFixed(2).replace('.',',')};
-}
 function atom(p,el='C'){return g.atoms.push({x:p.x,y:p.y,el})-1}
 function connect(a,b,n=1){if(a===b)return;let e=edge(a,b);if(e)e.n=n;else g.bonds.push({a,b,n})}
 function add(i,a,el='C',n=1){const j=atom(step(g.atoms[i],a),el);connect(i,j,n);return j}
@@ -126,11 +119,11 @@ function inside(e){
  const a=g.atoms[e.a],b=g.atoms[e.b];
  return Math.sign((b.x-a.x)*(y/count-a.y)-(b.y-a.y)*(x/count-a.x))
 }
-function label(i,scaleText=1){
+function label(i){
  let p=g.atoms[i],es=edges(i);
  if(!semi&&p.el==='C'&&es.length)return null;
  const h=hCount(i),hyd=h?'H'+(h>1?sub(h):''):'';
- const size=(semi?23:35)*scaleText,w=size*(p.el.length===2?1.04:.75),hw=size*(h>1?1.13:h?.74:0);
+ const size=semi?23:35,w=size*(p.el.length===2?1.04:.75),hw=size*(h>1?1.13:h?.74:0);
  const dirs=es.map(e=>angle(p,g.atoms[other(e,i)])*rad);
  const left=dirs.some(a=>Math.cos(a)<-.35),right=dirs.some(a=>Math.cos(a)>.35);
  const flip=right&&(!left||dirs.reduce((s,a)=>s+Math.cos(a),0)>.1);
@@ -145,16 +138,16 @@ function label(i,scaleText=1){
 }
 // Filter the original drawing so copying a fragment keeps its visible
 // hydrogen counts, condensed labels and ring bond directions.
-function diagram(ids=null,scaleText=1){
+function diagram(ids=null){
  const included=i=>!ids||ids.has(i);
  const projection=projectedStructure(),{points,owner,links}=projection;
- let labels=points.map((p,i)=>!included(i)||owner[i]!==i?null:abbreviated?compactLabel(i,projection,scaleText):label(i,scaleText)),lines='',l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+ let labels=points.map((p,i)=>!included(i)||owner[i]!==i?null:abbreviated?compactLabel(i,projection):label(i)),lines='',l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
  points.forEach((p,i)=>{
   if(!included(i)||owner[i]!==i)return;
   let {cx,cy,rx,ry}=labels[i]||{cx:p.x,cy:p.y,rx:2,ry:2};
   l=Math.min(l,cx-rx);r=Math.max(r,cx+rx);t=Math.min(t,cy-ry);b=Math.max(b,cy+ry)
  });
- const sw=(semi?2.45:3.55)*Math.sqrt(scaleText);
+ const sw=semi?2.45:3.55;
  for(const [idx,e] of links.entries()){
   if(!e||!included(e.a)||!included(e.b))continue;
   const a=points[e.a],z=points[e.b],d=dist(a,z);if(d<1)continue;
