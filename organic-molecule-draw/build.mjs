@@ -1,0 +1,10 @@
+import {readFileSync as read, writeFileSync as save, mkdirSync, copyFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {sources,build} from './bundle.mjs';
+process.chdir(fileURLToPath(new URL('.',import.meta.url)));
+const {html,single,bound}=build(sources.map(p=>read(p,'utf8')));
+mkdirSync('dist/addon',{recursive:true});
+for(const p of ['Code.gs','appsscript.json'])copyFileSync(p,'dist/addon/'+p);
+save('dist/addon/Editor.html',html);
+save('dist/Organic-Molecule-Draw.gs',single);
+save('dist/Prueba-Docs.gs',bound);

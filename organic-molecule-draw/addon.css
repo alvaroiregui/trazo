@@ -1,0 +1,27 @@
+header{display:flex;justify-content:space-between}
+#language{font-size:.82rem;border:1px solid var(--line);font-weight:600;min-width:40px}
+#new{background:var(--soft);color:#191919}
+#new:hover{background:#e8e8e8}
+#export{background:#3e6e98;min-width:102px;font-weight:600}
+#export:hover:not(:disabled){background:#315878}
+#export:disabled{opacity:.58}
+#hint{top:16px}
+#toast{max-width:min(440px,90%);border-radius:11px}
+#guide{max-height:90vh;overflow:auto}
+#tips p{margin-block:12px}
+#example{padding-inline:16px}
+@media(min-width:791px) and (min-height:591px){
+ #palette{max-height:calc(100% - 35px);top:48%}
+ #groups button{height:clamp(31px,calc((100dvh - 375px)/8),42px)}
+ #help{left:calc(var(--pad) + 208px);right:auto}
+ #tools{top:46%}
+}
+@media(min-width:791px) and (max-width:890px){
+ .switch button{padding-inline:7px}
+ #new{padding-inline:9px}
+}
+@media(max-width:420px){
+ #language{min-width:31px;height:35px}
+ #export{min-width:78px}
+ #new{padding-inline:8px}
+}

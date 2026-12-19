@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organic Molecule Draw · Álvaro Iregui</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,sans-serif;color:#191919;--blue:#386a95;--line:#e1e4e6}
+body{margin:0 auto;width:min(95%,960px);padding:0 20px}
+button,a{color:inherit;font:inherit;cursor:pointer}
+a{color:var(--blue);text-underline-offset:3px}
+button{border:1px solid var(--line);background:white;border-radius:9px;padding:8px 15px;font-size:14px;font-weight:600}
+button:hover{background:#f0f4f6}
+button:disabled{opacity:.5;cursor:default}
+.primary{color:white;background:var(--blue);border-color:transparent}
+.primary:hover{background:#285375}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:80px;border-bottom:1px solid var(--line)}
+header a{display:flex;align-items:center;gap:9px;font-weight:650;letter-spacing:-.4px;text-decoration:none;color:inherit}
+header svg{color:var(--blue)}
+main{margin:28px 0 42px}
+h1{font-size:clamp(36px,5.2vw,58px);letter-spacing:-.055em;line-height:1.04;margin:16px 0}
+.lead{font-size:clamp(17px,2vw,20px);color:#4d5256;max-width:620px;margin:12px 0 26px}
+.demo{background:#f3f5f7;border-radius:16px;padding:20px 24px;margin:30px 0 24px}
+.demo .row{margin-bottom:18px}
+small,.small{font-size:14px;color:#565e64}
+small{display:block;margin:12px 0 0}
+.paper{background:white;border:1px solid var(--line);border-radius:8px;padding:22px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:26px;min-height:220px}
+.figure{display:grid;justify-items:center;gap:8px;border-color:transparent;color:var(--blue);max-width:100%;padding:8px 16px}
+.figure img{max-width:100%;max-height:162px;object-fit:contain}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{font-size:17px;font-weight:600;cursor:pointer}
+details p,li{max-width:760px;margin:12px 0;color:#3e464d}
+footer{padding:10px 0 32px;flex-wrap:wrap;font-size:14px;color:#525c63}
+dialog{border:none;border-radius:14px;padding:0;width:min(1120px,98vw);max-width:98vw;max-height:98dvh;overflow:hidden}
+dialog::backdrop{background:#15202e70}
+dialog .row{padding:8px 16px;font-size:14px}
+dialog button{border:0;font-size:23px;padding:0 8px;line-height:32px}
+iframe{display:block;border:0;width:100%;height:min(700px,calc(98dvh - 48px))}
+[hidden]{display:none!important}
+#manual{width:100%;height:100px}
+@media(max-width:600px){body{padding:0 10px}.demo{padding:16px 12px}.paper{padding:10px}header{height:62px}h1{max-width:310px}.demo .row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><a href="https://alvaroiregui.github.io/"><svg aria-hidden="true" width="31" height="31" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"><path d="M17 3 30 10.5V25.5L17 33 4 25.5V10.5Z"/><path d="M9 13 17 8M25 13V22M9 23 17 28" stroke-linecap="round"/><circle cx="30" cy="10.5" r="4" fill="currentColor" stroke="white" stroke-width="1"/></svg>Álvaro Iregui</a><button id="lang">English</button></header>
+<main>
+<h1>Organic Molecule Draw</h1>
+<p class="lead" data-en="Draw organic structures in Google Docs and edit them later. Free and ad-free.">Dibuja moléculas orgánicas en Google Docs y vuelve a editarlas cuando quieras. Gratis y sin publicidad.</p>
+<section class="demo">
+<div class="row"><strong data-en="Sample document">Documento de prueba</strong><button class="primary" id="add" data-en="Draw molecule">Dibujar molécula</button></div>
+<div class="paper" id="paper"></div>
+<small data-en="Interactive demo. Click a drawing to edit it. Changes stay on this page until you reload it.">Demo interactiva. Pulsa un dibujo para editarlo. Los cambios se conservan en esta página hasta que la recargues.</small>
+<div id="status" role="status"></div>
+</section>
+<details id="install">
+<summary data-en="Try it in a Google document">Probar en un documento de Google</summary>
+<p data-en="Early version for desktop. This manual test adds a menu to one document. The add-on is not yet listed on Google Workspace Marketplace.">Versión de prueba para ordenador. Esta instalación manual añade el menú a un solo documento. El complemento aún no está en Google Workspace Marketplace.</p>
+<ol>
+<li><a href="https://docs.new/" target="_blank" rel="noopener" data-en="Create a blank Google document">Crea un documento de Google en blanco</a> <span data-en="and choose Apps Script under Extensions.">y abre Extensiones y luego Apps Script.</span></li>
+<li data-en="Copy the code below, replace the default function in the new script, then save. Use a new document to avoid overwriting existing code.">Copia el código de abajo, sustituye la función de ejemplo del nuevo proyecto y guarda. Usa un documento en blanco para evitar sobrescribir otros scripts.</li>
+<li data-en="Reload the document and open Organic Molecule Draw. Choose Draw molecule and review Google's permission request.">Recarga el documento y abre Organic Molecule Draw. Elige «Dibujar molécula» y revisa los permisos que te pide Google.</li>
+</ol>
+<button id="copy" data-en="Copy test script">Copiar código de prueba</button>
+<textarea id="manual" hidden readonly aria-label="Código / Code"></textarea>
+<p class="small" data-en="Your school can restrict Apps Script. The browser demo works without a Google account.">Tu centro puede restringir Apps Script. La demo del navegador funciona sin cuenta de Google.</p>
+</details>
+<details id="help"><summary data-en="How to edit an inserted drawing">Cómo editar una molécula insertada</summary>
+<p data-en="Select only the inline image. Open Organic Molecule Draw and choose Edit selected molecule. Make changes and click Update. The drawing keeps its position and width.">Selecciona solo la imagen en línea. Abre Organic Molecule Draw y elige «Editar molécula seleccionada». Haz los cambios y pulsa «Actualizar». El dibujo conserva su posición y su anchura.</p>
+<p data-en="Keep the original document, the same script and the image’s alt title. Its description can be edited. A downloaded PNG or a copy in another document has no associated editable structure.">Conserva el documento original, el mismo script y el título alternativo de la imagen. Puedes cambiar su descripción. Un PNG descargado o una copia en otro documento no llevan asociada la estructura editable.</p>
+<p><a href="https://github.com/alvaroiregui/trazo/issues" data-en="Report a problem without sharing private documents">Comunicar un problema sin compartir documentos privados</a></p>
+</details>
+<details id="privacy"><summary data-en="Privacy and permissions">Privacidad y permisos</summary>
+<p data-en="The script works in the current document and opens an editor dialog. It uses the cursor or selected image, the active tab identifier and your Google language. It does not request access to the rest of Drive.">El script trabaja en el documento abierto y muestra una ventana de edición. Utiliza el cursor o la imagen seleccionada, el identificador de la pestaña activa y el idioma de Google. No pide acceso al resto de Drive.</p>
+<p data-en="The PNG is inserted into the document. The editable structure and its revisions are stored in Google Apps Script document properties. The image’s alt title contains an identifier. Users with access to the document and script may access the data. Deleting the image alone does not erase the stored revisions.">El PNG se inserta en el documento. La estructura editable y sus revisiones se conservan en las propiedades del documento de Google Apps Script. El título alternativo contiene un identificador. Los usuarios con acceso al documento y al script pueden acceder a esos datos. Al borrar la imagen no se borran las revisiones.</p>
+<p data-en="The editor does not send drawings to the developer, advertising services or analytics. This demo runs in your browser. The web page is hosted on GitHub Pages.">El editor no envía dibujos al desarrollador, a servicios publicitarios ni a servicios de analítica. Esta demo funciona en tu navegador. La página web se aloja en GitHub Pages.</p>
+</details>
+</main>
+<footer><span data-en="Based on Trazo by Álvaro Iregui">Basado en Trazo, de Álvaro Iregui</span><a href="https://github.com/alvaroiregui/trazo/tree/main/organic-molecule-draw" data-en="Source code">Código fuente</a></footer>
+<dialog id="editor"><div class="row"><strong>Organic Molecule Draw</strong><button id="close" aria-label="Cerrar / Close">×</button></div><iframe title="Organic Molecule Draw"></iframe></dialog>
+<script type="module" src="./demo.mjs"></script>
+</body></html>
