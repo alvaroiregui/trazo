@@ -30,6 +30,7 @@ Se cuenta el total de carbonos del compuesto, incluidos los del anillo y los sus
 La ficha reparte los ejercicios entre las opciones elegidas. Cada molécula practica una familia y puede incluir varias veces la misma función. Si faltan ejemplos distintos, puedes ampliar los filtros o generar solo los disponibles.
 
 - Elige **Nombrar**, **Dibujar** o **Nombrar y dibujar**. Cambia la representación sin cambiar los compuestos.
+- Pulsa el **lápiz** del ejercicio para editar su molécula en el lienzo. **Guardar** actualiza únicamente ese ejercicio y su solución. **Cancelar** descarta los retoques. El dibujo que tenías abierto y su historial se mantienen aparte. Si Trazo no puede nombrar el resultado o coincide con otro ejercicio, te avisa antes de volver a la ficha.
 - Pulsa el icono de renovación junto a un ejercicio para sustituirlo, u **Otras moléculas** para renovar el conjunto.
 - Usa **Imprimir / PDF** para la hoja del alumnado. Activa **Soluciones** y vuelve a imprimir para obtener el mismo orden con las respuestas en azul. El formato es A4, con hasta diez ejercicios por página.
 - Cierra la vista para seguir con tu dibujo. **Ver última ficha** recupera los ejercicios mientras la página siga abierta. **Llevar al lienzo** los coloca en el editor, en la representación que tenías activa. **Deshacer** recupera el dibujo anterior.

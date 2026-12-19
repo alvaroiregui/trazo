@@ -80,6 +80,33 @@ for (const mode of ['skeleton','semi','abbr']) {
   ui.undo.click();ui.undo.click();
   assert.equal(graph(),aspirin);
 }
+// A teacher's worksheet edit must not consume the main undo/redo history,
+// alter the current selection or write the worksheet into the saved drawing.
+{
+  ui.board.ondblclick(pointer(run('scene.points[0]')));
+  const state=()=>run('JSON.stringify([g,semi,abbreviated,tool,selection,zoom,center,historyBack,historyNext])');
+  const before=state();
+  let writes=0;
+  env.localStorage={setItem(){writes++}};
+  run(`beginExercise({name:'Molécula',atoms:[{el:'C',x:0,y:0},{el:'C',x:100,y:0}],bonds:[{a:0,b:1,n:1}]},'semi')`);
+  assert(ui.undo.disabled&&ui.redo.disabled);
+  key('2');
+  const mid=pointer({x:50,y:0});
+  ui.board.onpointerdown(mid);ui.board.onpointerup(mid);
+  assert.equal(run('organicName(g).name'),'eteno');
+  ui.undo.click();
+  assert.equal(run('organicName(g).name'),'etano');
+  ui.redo.click();
+  ui.skeleton.click();
+  const manual=run(`worksheets.draw({graph:g,manual:true},'skeleton').graph`);
+  assert.equal(JSON.stringify(manual),graph());
+  run('endExercise()');
+  assert.equal(state(),before);
+  assert.equal(run('selection.ids.size'),13);
+  assert.equal(writes,0);
+  delete env.localStorage;
+  key('Escape');
+}
 const {x,y}=run('scene.points[10]');
 drag({x:x-40,y:y-30},{x:x+40,y:y+30});
 assert.equal(run('selection.ids.size'),3);

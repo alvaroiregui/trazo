@@ -138,19 +138,23 @@ const worksheets=(()=>{
   const previous=[g,semi,abbreviated];
   try{
    g=structuredClone(item.graph);semi=mode!=='skeleton';abbreviated=mode==='abbr';
-   arrange(semi&&item.shape==='open'?'linear':'angles');
-   // The answer boxes are wide and low. Try rigid rotations of cyclic
-   // structures, then lay out their labels in the final orientation.
-   const atoms=g.atoms;
-   let best=Infinity,chosen=atoms;
-   for(const a of item.shape==='open'?[0]:[0,90,30,-30,60,-60,15,-15,45,-45,75,-75]){
-    const c=Math.cos(a*rad),s=Math.sin(a*rad);
-    const rotated=atoms.map(({x,y,el})=>({x:x*c-y*s,y:x*s+y*c,el}));
-    const span=k=>Math.max(...rotated.map(p=>p[k]))-Math.min(...rotated.map(p=>p[k]));
-    const score=Math.max((span('x')+88)/2.65,span('y')+70);
-    if(score<best*.95){best=score;chosen=rotated}
+   // An edited exercise keeps the teacher's positions, including any
+   // manual changes to bond angles, in every representation.
+   if(!item.manual){
+    arrange(semi&&item.shape==='open'?'linear':'angles');
+    // The answer boxes are wide and low. Try rigid rotations of cyclic
+    // structures, then lay out their labels in the final orientation.
+    const atoms=g.atoms;
+    let best=Infinity,chosen=atoms;
+    for(const a of item.shape==='open'?[0]:[0,90,30,-30,60,-60,15,-15,45,-45,75,-75]){
+     const c=Math.cos(a*rad),s=Math.sin(a*rad);
+     const rotated=atoms.map(({x,y,el})=>({x:x*c-y*s,y:x*s+y*c,el}));
+     const span=k=>Math.max(...rotated.map(p=>p[k]))-Math.min(...rotated.map(p=>p[k]));
+     const score=Math.max((span('x')+88)/2.65,span('y')+70);
+     if(score<best*.95){best=score;chosen=rotated}
+    }
+    g.atoms=chosen;
    }
-   g.atoms=chosen;
    // For small print enlarge text only when each bond remains visible.
    let picture;
    for(const factor of semi?[1.32,1.16,1]:[1]){

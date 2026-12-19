@@ -53,7 +53,7 @@ $('export').onclick=()=>{let open=$('menu').hidden;closePop();$('menu').hidden=!
 $('mobile').onclick=()=>{let open=!$('palette').classList.contains('show');closePop();$('palette').classList.toggle('show',open)};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.popup,#export,#mobile,#palette,#more'))closePop()});
 $('help').onclick=()=>$('guide').showModal();$('guide').querySelector('.close').onclick=()=>$('guide').close();
-function saveLocal(){try{localStorage.setItem(storageKey,JSON.stringify({g,semi,abbreviated}))}catch{}}
+function saveLocal(){if(suspendedCanvas)return;try{localStorage.setItem(storageKey,JSON.stringify({g,semi,abbreviated}))}catch{}}
 function geometry(){
  let w=board.clientWidth,h=board.clientHeight,side=small()?0:$('palette').offsetWidth-$('tools').offsetWidth;
  origin={x:(w-side)/2,y:(h-(small()?(tiny()?10:96):20))/2};
@@ -108,6 +108,28 @@ $('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);
 $('new').onclick=()=>{const old=g;g=molecules.blank();commit(old,true);setTool('1')};
 $('example').onclick=()=>{const old=g;aspirin();commit(old,true);setTool('select');$('guide').close()};
 let alternate=null;
+// A worksheet edit has its own canvas and undo stacks. Keep the original
+// references untouched, including any selection, view and redo history.
+let suspendedCanvas=null;
+function beginExercise(graph,mode){
+ if(suspendedCanvas)return;
+ cancel();
+ suspendedCanvas={g,semi,abbreviated,tool,selection,alternate,historyBack,historyNext,center,zoom};
+ g=structuredClone(graph);semi=mode!=='skeleton';abbreviated=mode==='abbr';
+ historyBack=[];historyNext=[];alternate=null;
+ $('toast').hidden=true;
+ setTool('select');render();fit()
+}
+function endExercise(){
+ if(!suspendedCanvas)return;
+ cancel();
+ const saved=suspendedCanvas;
+ suspendedCanvas=null;
+ ({g,semi,abbreviated,alternate,historyBack,historyNext,center,zoom}=saved);
+ $('toast').hidden=true;
+ setTool(saved.tool);selection=saved.selection;render()
+}
+
 for(const mode of ['linear','angles'])$(mode).onclick=()=>{
  const before=structuredClone(g);
  alternate=null;arrange(mode);closePop();commit(before,true);
@@ -411,7 +433,7 @@ document.addEventListener('keydown',e=>{
  if(k==='delete'||k==='backspace'){
   if(selection){e.preventDefault();deleteSelection()}return
  }
- if(k==='f')fit();if(k==='n')$('new').click();if(k==='?')$('help').click();
+ if(k==='f')fit();if(k==='n'&&!suspendedCanvas)$('new').click();if(k==='?')$('help').click();
  const map={v:'select',e:'erase',c:'C',o:'O',1:'1',2:'2',3:'3'};
  if(map[k])setTool(map[k])
 });

@@ -61,12 +61,15 @@
   $('makeSheet').disabled=!n||!!missing.length;
   $('makeSheet').textContent=n&&n<filters.count&&!missing.length?'Generar con '+n:'Generar ficha'
  }
- function open(){
-  settings.close();preview.hidden=false;
+ function showPreview(){
+  preview.hidden=false;
   document.querySelector('header').inert=true;document.querySelector('main').inert=true;
   document.body.classList.add('inSheet');
+  $('sheetNotice').hidden=true
+ }
+ function open(){
+  settings.close();showPreview();
   preview.scrollTop=0;
-  $('sheetNotice').hidden=true;
   renderPages();
   $('configureSheet').focus({preventScroll:true})
  }
@@ -101,15 +104,57 @@
   const node=pages.querySelectorAll('.exercise')[index];
   const replacement=exercise(index);
   node.replaceWith(replacement);
-  replacement.querySelector('button').focus({preventScroll:true})
+  replacement.querySelector('.swapExercise').focus({preventScroll:true})
  }
+ let editing=null;
+ function edit(index){
+  if(editing)return;
+  const {graph}=worksheets.draw(current[index],modes.value);
+  editing={index,scroll:preview.scrollTop,initial:JSON.stringify(graph)};
+  exit();
+  document.body.classList.add('editingExercise');
+  $('editNumber').textContent=index+1;
+  beginExercise(graph,modes.value);
+  board.focus({preventScroll:true})
+ }
+ function finish(save){
+  if(!editing||drag)return;
+  const {index,scroll,initial}=editing;
+  const changed=save&&JSON.stringify(g)!==initial;
+  if(changed){
+   const result=organicName(g);
+   if(!result.name)return notify(result.error||'No se ha podido generar el nombre de la molécula.');
+   const duplicate=current.findIndex((e,i)=>i!==index&&e.name===result.name);
+   if(duplicate!==-1)return notify('Esta molécula ya está en el ejercicio '+(duplicate+1)+'.');
+   // Never mutate the shared catalogue. Keep the original filter metadata
+   // so that a later random replacement still follows the teacher's brief.
+   current[index]={...current[index],graph:structuredClone(g),name:result.name,manual:true}
+  }
+  editing=null;
+  document.body.classList.remove('editingExercise');
+  endExercise();
+  showPreview();
+  const exerciseNode=pages.querySelectorAll('.exercise')[index];
+  const target=changed?exercise(index):exerciseNode;
+  if(changed)exerciseNode.replaceWith(target);
+  preview.scrollTop=scroll;
+  target.querySelector('.editExercise').focus({preventScroll:true})
+ }
+ $('saveExercise').onclick=()=>finish(true);
+ $('cancelExercise').onclick=()=>finish(false);
  function exercise(i){
   const item=current[i],answer=solutions.checked;
   const draw=task.value==='draw'||task.value==='mix'&&i%2===1;
   const el=document.createElement('div');
   el.className='exercise'+(draw?' drawTask':'');
   const num=document.createElement('span');num.className='exNumber';num.textContent=i+1+'.';
+  const pencil=document.createElement('button');
+  pencil.className='editExercise';
+  pencil.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16.4 3.6a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3L8 20l-5 1zM14 6l4 4"/></svg>';
+  pencil.title='Editar molécula';pencil.setAttribute('aria-label','Editar molécula '+(i+1));
+  pencil.onclick=()=>edit(i);
   const swap=document.createElement('button');
+  swap.className='swapExercise';
   swap.innerHTML=$('shuffleSheet').firstElementChild.innerHTML;
   swap.title='Cambiar molécula';swap.setAttribute('aria-label','Cambiar molécula '+(i+1));
   swap.onclick=()=>replace(i);
@@ -125,7 +170,7 @@
   }
   const name=document.createElement('div');name.className='exName';
   if(draw||answer)name.textContent=item.name;
-  el.append(num,swap,...(draw?[name,figure]:[figure,name]));
+  el.append(num,pencil,swap,...(draw?[name,figure]:[figure,name]));
   return el
  }
  function renderPages(){
