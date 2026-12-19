@@ -6,6 +6,7 @@
 <title>Trazo · Química orgánica</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 28 9V23L16 30 4 23V9Z' stroke='black' fill='white' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="ficha.css?v=1">
 <style>
 #menu{max-height:calc(100dvh - var(--header) - 8px);overflow-y:auto;overscroll-behavior:contain}
 #menu .projects{display:flex;align-items:center;gap:12px;padding:0 10px;height:40px;border-radius:8px;font-size:.9rem;font-weight:500;color:inherit;text-decoration:none}
@@ -77,6 +78,7 @@
   <button id="fit" data-icon="fit" title="Centrar y ajustar (F)" aria-label="Centrar y ajustar"></button>
  </div>
  <div id="stats" class="float"><strong id="formula"></strong><span class="divider"></span><span id="mass"></span><span class="divider nameDiv"></span><button id="generateName" title="Generar nombre" aria-label="Generar nombre"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h8l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.2"/></svg><span>Generar </span>nombre</button></div>
+ <button class="float" id="openSheet" title="Generar ficha" aria-haspopup="dialog" aria-label="Generar ficha"><span data-icon="sheet"></span><span>Generar ficha</span></button>
  <button class="float" id="help" title="Cómo dibujar (?)" aria-label="Ayuda">?</button>
  <button class="float" id="mobile" data-icon="ring" aria-label="Disposición, anillos y grupos funcionales"></button>
  <div id="toast" role="status" hidden></div>
@@ -109,6 +111,7 @@
  <p><b>Copiar imagen</b> · Pulsa «Copiar imagen» en el recuadro o usa Ctrl/⌘ C. Se copia solo la selección como PNG con fondo transparente, independientemente de los ajustes de «Exportar».</p>
  <p><b>Edición</b> · Arrastra un átomo para moverlo o un enlace para mover toda la molécula. Usa Supr para borrar la selección. Para desplazar la vista, arrastra el fondo con Mayús o con un dedo. Usa la rueda o dos dedos para cambiar el zoom.</p>
  <p><b>Generar nombre</b> · Pulsa el botón junto a la fórmula para nombrar una molécula. Puedes copiar el resultado. El generador reconoce estructuras de ESO y Bachillerato. En hidrocarburos de cadena abierta reconstruye la estructura a partir del nombre y comprueba la cadena principal. En algunos casos muestra también el nombre habitual en clase. No distingue estereoisómeros.</p>
+ <p><b>Generar ficha</b> · Elige cantidad, cadenas, longitudes y funciones. En la vista previa puedes cambiar ejercicios, mostrar soluciones e imprimir. «Llevar al lienzo» sustituye el dibujo por las moléculas de la ficha. Puedes deshacerlo.</p>
  <p><b>Atajos</b> · 1, 2, 3 para enlaces, V para seleccionar, E para borrar, N para una nueva molécula, F para centrar y Esc para volver al puntero.</p>
  <p>El dibujo se guarda automáticamente en este navegador. En Exportar puedes guardar una copia editable y volver a abrirla.</p>
  <button id="example">Cargar ejemplo inicial</button>
@@ -121,5 +124,49 @@
  <p id="nameNote"></p>
  <div id="nameActions"><button id="copyName">Copiar nombre</button></div>
 </dialog>
-<script src="chem.js?v=3"></script><script src="abreviada.js"></script><script src="layout.js"></script><script src="verificar.js?v=1"></script><script src="nombres.js?v=4"></script><script src="editor.js?v=6"></script>
+<dialog id="sheetSettings" aria-labelledby="sheetTitle">
+ <button class="close" id="cancelSheet" data-icon="x" aria-label="Cerrar"></button>
+ <h2 id="sheetTitle">Generar ficha</h2>
+ <div class="sheetScroll">
+  <fieldset><legend>Número de moléculas</legend><div class="choices" id="sheetCount"></div></fieldset>
+  <fieldset><legend>Tipo de cadena</legend><div class="choices" id="sheetShape"></div></fieldset>
+  <fieldset><legend>Longitud</legend><div class="choices" id="sheetLength"></div>
+   <p id="sheetSizes"></p>
+  </fieldset>
+  <fieldset><legend>Enlaces y funciones</legend>
+   <p>Combina las opciones que quieras. Los dobles y triples son enlaces C=C y C≡C fuera del anillo aromático.</p>
+   <div class="choices" id="sheetKind"></div>
+  </fieldset>
+ </div>
+ <p id="sheetAvailability" role="status"></p>
+ <div class="sheetFooter">
+  <button id="resumeSheet" hidden>Ver última ficha</button>
+  <button id="makeSheet" class="sheetPrimary">Generar ficha</button>
+ </div>
+</dialog>
+<div id="worksheet" hidden role="region" aria-label="Ficha de química orgánica">
+ <div class="sheetBar">
+  <div class="sheetRow">
+   <strong id="sheetSummary"></strong>
+   <button id="configureSheet">Configurar</button>
+   <button id="shuffleSheet"><span data-icon="refresh"></span>Otras moléculas</button>
+   <button id="sendSheet" title="Sustituir el dibujo actual por estas moléculas. Puedes deshacerlo.">Llevar al lienzo</button>
+   <button id="printSheet" class="sheetPrimary"><span data-icon="print"></span>Imprimir / PDF</button>
+   <button id="exitSheet" aria-label="Cerrar ficha" title="Volver al editor" data-icon="x"></button>
+  </div>
+  <div class="sheetRow sheetOptions">
+   <select id="sheetTask" aria-label="Tipo de ejercicio">
+    <option value="name">Nombrar</option><option value="draw">Dibujar</option><option value="mix">Nombrar y dibujar</option>
+   </select>
+   <select id="sheetMode" aria-label="Representación">
+    <option value="semi">Semidesarrollada</option><option value="skeleton">Esquelética</option><option value="abbr">Abreviada</option>
+   </select>
+   <label><input id="sheetAnswers" type="checkbox"> Soluciones</label>
+  </div>
+ </div>
+ <div id="sheetPages"></div>
+ <div id="sheetNotice" role="status" hidden></div>
+</div>
+<script src="chem.js?v=4"></script><script src="abreviada.js?v=2"></script><script src="layout.js"></script><script src="verificar.js?v=1"></script><script src="nombres.js?v=4"></script><script src="editor.js?v=7"></script>
+<script src="banco.js?v=1"></script><script src="ficha.js?v=1"></script>
 </body></html>

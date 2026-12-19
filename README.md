@@ -15,6 +15,25 @@ Editor de moléculas orgánicas para Física y Química. Dibuja una estructura y
 
 También puedes dibujar enlaces simples, dobles y triples, añadir anillos y grupos funcionales y alternar entre cadenas lineales y en zigzag. El generador de nombres utiliza los enlaces del dibujo, por lo que funciona igual en las tres vistas.
 
+## Generar una ficha
+
+Pulsa **Generar ficha** junto a la ayuda en el ordenador o en la parte superior del lienzo en móvil. Elige 5, 10 o 20 moléculas. Puedes combinar tipos de cadena, longitudes y funciones. Con **Todas** se quita la restricción de ese apartado.
+
+| Tipo | Cortas | Medias | Largas |
+| --- | --- | --- | --- |
+| Lineales sin ramificaciones | 1–6 C | 7–9 C | 10–12 C |
+| Ciclos no aromáticos | 3–6 C | 7–9 C | 10–12 C |
+| Aromáticas | 6–8 C | 9–10 C | 11–12 C |
+
+Se cuenta el total de carbonos del compuesto, incluidos los del anillo y los sustituyentes. **Simples** incluye hidrocarburos sin insaturaciones adicionales al anillo aromático. **Dobles** y **Triples** se refieren a C=C no aromáticos y C≡C. Los fenoles se eligen por separado de los alcoholes.
+
+La ficha reparte los ejercicios entre las opciones elegidas. Cada molécula practica una familia y puede incluir varias veces la misma función. Si faltan ejemplos distintos, puedes ampliar los filtros o generar solo los disponibles.
+
+- Elige **Nombrar**, **Dibujar** o **Nombrar y dibujar**. Cambia la representación sin cambiar los compuestos.
+- Pulsa el icono de renovación junto a un ejercicio para sustituirlo, u **Otras moléculas** para renovar el conjunto.
+- Usa **Imprimir / PDF** para la hoja del alumnado. Activa **Soluciones** y vuelve a imprimir para obtener el mismo orden con las respuestas en azul. El formato es A4, con hasta diez ejercicios por página.
+- Cierra la vista para seguir con tu dibujo. **Ver última ficha** recupera los ejercicios mientras la página siga abierta. **Llevar al lienzo** los coloca en el editor, en la representación que tenías activa. **Deshacer** recupera el dibujo anterior.
+
 ## Nomenclatura de ESO y Bachillerato
 
 Trazo reconoce cadenas ramificadas, dobles y triples enlaces, ciclos, derivados del benceno y combinaciones de varios grupos funcionales. También admite algunos heterociclos sencillos, anillos independientes, amidas con sustituyentes en el nitrógeno, diésteres con radicales iguales y ácidos con varios grupos carboxilo.
@@ -43,6 +62,7 @@ Ejecuta `node --test tests/*.cjs` desde la carpeta del proyecto con Node.js 20 o
 
 - `tests/nombres.cjs` compara 401 estructuras con nombres esperados en dos órdenes de dibujo. Incluye ejemplos del Libro Azul y de PubChem, ocho nombres erróneos que el verificador debe rechazar y once estructuras fuera de alcance.
 - `tests/hidrocarburos.cjs` genera 13.849 estructuras de cadena abierta con uno a diez carbonos, enlaces de orden 1 a 3 y valencias compatibles. Comprueba la reconstrucción, la numeración, la independencia del orden de dibujo y que dos estructuras distintas no reciban el mismo nombre. Es una enumeración de conectividades, sin valorar la estabilidad química.
+- `tests/ficha.cjs` recorre las 3.114 estructuras del generador de fichas, comprueba los filtros, descarta nombres y conectividades duplicados, y comprueba los enlaces y etiquetas de las tres vistas. El generador utiliza los nombres de Trazo, sujetos a los límites descritos arriba.
 - `tests/editor.cjs` y `tests/selection.cjs` comprueban las vistas, la selección, la copia y el historial.
 
 Estas pruebas detectan regresiones y no garantizan la conformidad con todas las reglas IUPAC. La reconstrucción automática se limita al nombre sistemático de hidrocarburos acíclicos. Los ciclos, los compuestos con heteroátomos y los nombres alternativos se prueban mediante ejemplos. Al corregir un fallo, añade la estructura y el nombre contrastado con una fuente a `tests/nombres.cjs` antes de cambiar el generador. Comprueba que el caso falla antes del cambio y que después pasa la batería completa.

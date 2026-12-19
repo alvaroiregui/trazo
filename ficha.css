@@ -1,0 +1,155 @@
+#openSheet{height:42px;padding:0 15px;bottom:var(--pad);right:calc(var(--pad) + 52px);border-radius:12px;gap:7px}
+#openSheet:hover{background:#f7f7f7}
+#sheetSettings{width:552px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 26px);padding:0;overflow:hidden;border-radius:20px}
+#sheetSettings[open]{display:flex;flex-direction:column}
+#sheetSettings::backdrop{background:#10182040}
+#sheetTitle{padding:21px 26px 15px;margin:0;font-size:1.4rem;letter-spacing:-.7px;color:#191919}
+.sheetScroll{overflow:auto;overscroll-behavior:contain;padding:0 26px 4px;scrollbar-width:thin}
+#sheetSettings fieldset{border:0;margin:0 0 17px;padding:0;min-width:0}
+#sheetSettings legend{font-weight:600;letter-spacing:-.2px;font-size:.94rem;margin-bottom:7px;padding:0}
+#sheetSettings p{margin:6px 0 0;line-height:1.4;color:#646464;font-size:.8rem}
+#sheetSettings legend+p{margin:-3px 0 10px}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.choices button{border:1px solid var(--line);font-size:.865rem;letter-spacing:-.13px;height:36px}
+.choices button[aria-pressed=true]{border-color:#191919}
+#sheetCount{grid-template-columns:repeat(3,1fr)}
+#sheetCount button{font-size:.95rem;font-weight:600}
+#sheetKind{grid-template-columns:repeat(3,1fr)}
+#sheetKind button{height:34px}
+#sheetKind button[aria-pressed=true]:not(:last-child),#sheetShape button[aria-pressed=true]:not(:last-child),#sheetLength button[aria-pressed=true]:not(:last-child){color:#244e70;background:#eaf3fa;border-color:#86a8c4}
+#sheetSettings #sheetAvailability:empty{display:none}
+#sheetSettings #sheetAvailability:not(:empty){border-radius:8px;padding:9px 12px;color:#724513;background:#fff5e3;margin:4px 16px 10px}
+#sheetSettings #sheetAvailability.blocked{color:#85291b;background:#ffefeb}
+.sheetFooter{padding:13px 26px 17px;display:flex;align-items:center;justify-content:flex-end;gap:8px;border-top:1px solid var(--line)}
+.sheetFooter button,.sheetRow button{padding-inline:13px}
+.sheetFooter #resumeSheet{margin-right:auto;padding:0 5px}
+button.sheetPrimary{background:#436f94;color:white;font-weight:600;padding-inline:18px}
+button.sheetPrimary:hover:not(:disabled){background:#315878}
+#worksheet{position:fixed;inset:0;background:#f2f3f5;overflow:auto;overscroll-behavior:contain;z-index:10}
+.sheetBar{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
+.sheetRow{max-width:930px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:6px}
+.sheetRow strong{font-size:1.05rem;letter-spacing:-.3px;font-weight:650;margin-right:auto}
+#exitSheet{padding:0;margin-left:6px}
+#sendSheet{margin-right:6px}
+.sheetOptions{padding-block:10px;border-top:1px solid #eee;gap:10px}
+.sheetOptions select{height:34px;border-radius:8px;background:#fff;border:1px solid #ddd;padding:0 8px;cursor:pointer;min-width:0;font:inherit;font-size:.85rem;color:inherit}
+.sheetOptions label{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:.9rem;cursor:pointer;font-weight:500;min-height:32px}
+.sheetOptions input{margin:0;width:17px;height:17px;accent-color:#426f95}
+#sheetNotice{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#222;color:white;border-radius:15px;padding:10px 18px;font-size:.9rem;width:max-content;max-width:90%}
+#sheetPages{padding:24px 12px 40px;user-select:text}
+.sheetPage{max-width:884px;margin:auto;padding:38px 44px;background:white;border:1px solid #e6e6e6;box-shadow:0 2px 6px #00000008;border-radius:4px}
+.sheetPage+.sheetPage{margin-top:24px}
+.sheetHeading,.studentLine{display:flex;align-items:baseline;gap:10px}
+.sheetHeading h2{flex:1;font-size:1.56rem;letter-spacing:-.8px;margin:0;font-weight:650}
+.sheetHeading span{font-size:.94rem;font-weight:600;color:#626262}
+.studentLine{margin-top:18px;font-size:.9rem;color:#484848}
+.studentLine i{flex:3;border-bottom:1px solid #bbb}
+.studentLine i+i{flex:1}
+.answers .studentLine{display:none}
+.sheetHead p{margin:20px 0 0;padding-top:16px;border-top:1px solid #333;font-size:.95rem;font-weight:550}
+.exercises{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px}
+.exercise{height:195px;position:relative;display:grid;grid-template-rows:minmax(0,1fr) 40px;padding:12px 0 4px;gap:5px}
+.exNumber{position:absolute;top:20px;left:0;font-size:.93rem;font-weight:600}
+.exercise button{position:absolute;right:-5px;top:11px;width:32px;min-width:0;height:32px;color:#777}
+.exercise button svg{width:16px;height:16px}
+.exercise button:hover{color:#191919}
+.exDrawing{min-width:0;min-height:0;display:flex;justify-content:center;align-items:center;padding:4px 14px 0;overflow:hidden}
+.exDrawing svg{max-width:100%;max-height:100%;flex-shrink:1}
+.exName{display:flex;align-items:center;justify-content:center;font-size:.96rem;overflow-wrap:anywhere;line-height:1.28;text-align:center}
+.exercise:not(.drawTask) .exName:empty{border-bottom:1px solid #b7b7b7;margin:0 4% 12px}
+.drawTask{grid-template-rows:40px minmax(0,1fr)}
+.drawTask .exName{padding-inline:30px}
+.drawTask .exDrawing:empty{border:1px dashed #d1d1d1;border-radius:5px}
+.answers .exercise:not(.drawTask) .exName,.answers .sheetHeading span{color:#245e90}
+.answers .drawTask svg g[stroke]{stroke:#245e90}
+.answers .drawTask svg g[font-family],.answers .drawTask svg circle{fill:#245e90}
+@media(min-width:701px){
+ .singleColumn .exercises{grid-template-columns:100%}
+ .singleColumn .exercise{grid-template-rows:1fr;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;padding:20px 30px}
+ .singleColumn .exName{padding:0}
+ .singleColumn .exName:empty{align-self:center;height:32px}
+}
+@media(max-width:890px){
+ .sheetRow{gap:4px;padding-inline:12px}
+ .sheetRow button{padding-inline:9px;font-size:.84rem}
+ .sheetPage{padding:26px}
+}
+@media(max-width:790px),(max-height:590px){
+ #openSheet{bottom:auto;top:14px;left:var(--pad);right:auto;padding:0 11px;height:36px}
+ #hint:not([hidden])~#openSheet{padding:0}
+ #hint:not([hidden])~#openSheet span+span{display:none}
+}
+@media(max-height:500px){
+ #openSheet,#hint:not([hidden])~#openSheet{top:8px;left:176px;padding:0}
+ #openSheet span+span{display:none}
+ .sheetBar{position:static}
+ #openSheet{height:38px}
+}
+@media(max-height:500px) and (max-width:455px){
+ #openSheet,#hint:not([hidden])~#openSheet{left:12px;top:51px}
+}
+@media(max-width:700px){
+ .sheetRow{flex-wrap:wrap;justify-content:space-between;padding:7px 10px;gap:2px}
+ .sheetRow strong{font-size:.95rem}
+ .sheetRow button{font-size:.81rem;padding:0 7px;height:34px;gap:5px}
+ #printSheet{margin-left:auto}
+ #exitSheet{margin:0;min-width:30px}
+ #configureSheet,#shuffleSheet,#sendSheet{order:2;width:calc(33.33% - 2px);margin:0;padding:0}
+ #shuffleSheet span{display:none}
+ .sheetRow:first-child:after{content:'';order:1;flex-basis:100%}
+ .sheetOptions{gap:6px}
+ .sheetOptions select{flex:1;padding:0 3px;font-size:.78rem}
+ .sheetOptions select+select{flex:1.3}
+ .sheetOptions label{font-size:.8rem;gap:4px}
+ #sheetPages{padding:10px 8px}
+ .sheetPage{padding:20px 15px}
+ .sheetHeading h2{font-size:1.22rem}
+ .sheetHeading span{font-size:.79rem}
+ .sheetHead p,.studentLine{font-size:.84rem}
+ .exercises{grid-template-columns:minmax(0,1fr)}
+ .exercise{height:174px}
+ .exName{font-size:.91rem}
+}
+@media(max-width:510px){
+ #sheetTitle{padding:17px 16px 13px;font-size:1.24rem}
+ .sheetScroll{padding-inline:15px}
+ #sheetSettings fieldset{margin-bottom:13px}
+ .choices{gap:4px}
+ .choices button,#sheetKind button{font-size:clamp(.72rem,3.35vw,.83rem);height:36px}
+ #sheetKind button{font-size:clamp(.74rem,3.55vw,.84rem)}
+ .sheetFooter{padding:10px 15px 13px}
+ .sheetFooter button{font-size:.86rem}
+ .sheetFooter .sheetPrimary{padding-inline:13px}
+}
+@media(max-width:370px){
+ #sheetShape{grid-template-columns:repeat(2,1fr)}
+ #sheetKind{grid-template-columns:repeat(2,1fr)}
+ .sheetRow button,.sheetOptions label{font-size:.74rem}
+ .sheetOptions{display:grid;grid-template-columns:1fr 1fr}
+ .sheetOptions label{grid-column:span 2;margin:auto;min-height:26px}
+ .sheetOptions select{width:100%}
+}
+@page{size:A4 portrait;margin:13mm}
+@media print{
+ body.inSheet{height:auto;overflow:visible}
+ body.inSheet>:not(#worksheet),.sheetBar,#sheetNotice,.exercise button{display:none!important}
+ #worksheet{position:static;overflow:visible;background:white}
+ #sheetPages{padding:0}
+ .sheetPage,.sheetPage+.sheetPage{max-width:none;box-shadow:none;padding:0;margin:0;border:0;break-inside:avoid}
+ .sheetPage+.sheetPage{break-before:page}
+ .sheetHeading h2{font-size:17pt}
+ .sheetHeading span,.sheetHead p,.studentLine{font-size:10pt}
+ .sheetHead p{margin-top:4mm;padding-top:3mm}
+ .studentLine{margin-top:4mm}
+ .exercises{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8mm}
+ .exercise{height:45mm;padding:3mm 0 1mm;grid-template-rows:minmax(0,1fr) 10mm;break-inside:avoid}
+ .exNumber{font-size:10pt;top:3mm}
+ .exDrawing{padding-inline:4mm}
+ .exName{font-size:10pt}
+ .drawTask{grid-template-rows:10mm minmax(0,1fr)}
+ .drawTask .exName{padding-inline:5mm}
+ .singleColumn .exercises{grid-template-columns:100%}
+ .singleColumn .exercise{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr;column-gap:6mm;padding:4mm 6mm}
+ .singleColumn .exName{padding:0}
+ .singleColumn .exName:empty{align-self:center;height:8mm}
+}

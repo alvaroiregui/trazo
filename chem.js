@@ -126,11 +126,11 @@ function inside(e){
  const a=g.atoms[e.a],b=g.atoms[e.b];
  return Math.sign((b.x-a.x)*(y/count-a.y)-(b.y-a.y)*(x/count-a.x))
 }
-function label(i){
+function label(i,scaleText=1){
  let p=g.atoms[i],es=edges(i);
  if(!semi&&p.el==='C'&&es.length)return null;
  const h=hCount(i),hyd=h?'H'+(h>1?sub(h):''):'';
- const size=semi?23:35,w=size*(p.el.length===2?1.04:.75),hw=size*(h>1?1.13:h?.74:0);
+ const size=(semi?23:35)*scaleText,w=size*(p.el.length===2?1.04:.75),hw=size*(h>1?1.13:h?.74:0);
  const dirs=es.map(e=>angle(p,g.atoms[other(e,i)])*rad);
  const left=dirs.some(a=>Math.cos(a)<-.35),right=dirs.some(a=>Math.cos(a)>.35);
  const flip=right&&(!left||dirs.reduce((s,a)=>s+Math.cos(a),0)>.1);
@@ -145,16 +145,16 @@ function label(i){
 }
 // Filter the original drawing so copying a fragment keeps its visible
 // hydrogen counts, condensed labels and ring bond directions.
-function diagram(ids=null){
+function diagram(ids=null,scaleText=1){
  const included=i=>!ids||ids.has(i);
  const projection=projectedStructure(),{points,owner,links}=projection;
- let labels=points.map((p,i)=>!included(i)||owner[i]!==i?null:abbreviated?compactLabel(i,projection):label(i)),lines='',l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+ let labels=points.map((p,i)=>!included(i)||owner[i]!==i?null:abbreviated?compactLabel(i,projection,scaleText):label(i,scaleText)),lines='',l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
  points.forEach((p,i)=>{
   if(!included(i)||owner[i]!==i)return;
   let {cx,cy,rx,ry}=labels[i]||{cx:p.x,cy:p.y,rx:2,ry:2};
   l=Math.min(l,cx-rx);r=Math.max(r,cx+rx);t=Math.min(t,cy-ry);b=Math.max(b,cy+ry)
  });
- const sw=semi?2.45:3.55;
+ const sw=(semi?2.45:3.55)*Math.sqrt(scaleText);
  for(const [idx,e] of links.entries()){
   if(!e||!included(e.a)||!included(e.b))continue;
   const a=points[e.a],z=points[e.b],d=dist(a,z);if(d<1)continue;

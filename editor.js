@@ -1,6 +1,9 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const icons={
+ sheet:'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h6',
+ refresh:'M20 5v5h-5M4 19v-5h5M5 9a7.6 7.6 0 0 1 14.7 1M19 15A7.6 7.6 0 0 1 4.3 14',
+ print:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1',
  image:'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM3 17l5-5 4 4 5-6 4 5M8 8h.5',
  trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
  tag:'M3 3h9l10 10-9 9L3 12ZM8 8h.1',
@@ -394,7 +397,7 @@ board.onpointerdown=down;board.onpointermove=move;board.onpointerup=up;
 function cancel(){if(drag){g=drag.before;drag=null;render()}touchpoints.clear();pinch=null}
 board.onpointercancel=cancel;board.onpointerleave=()=>{if(!drag)highlight(selection)};
 document.addEventListener('keydown',e=>{
- if(e.target.tagName==='INPUT'||$('guide').open||$('namePanel').open)return;
+ if(e.target.tagName==='INPUT'||$('guide').open||$('namePanel').open||$('sheetSettings').open||$('worksheet').hidden===false)return;
  const k=e.key.toLowerCase();
  if(k==='escape'){cancel();setTool('select');return}
  if(drag)return;
