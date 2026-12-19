@@ -476,9 +476,9 @@ $('generateName').onclick=()=>{
  $('generatedName').textContent=result.name||'Nombre no disponible';
  $('nameKind').textContent=result.error?'Nomenclatura':result.family+' · '+formula;
  const message=part===g&&g.atoms.length&&!small()&&component(0).size<g.atoms.length?'Haz doble clic en un átomo o enlace para seleccionar una sola molécula y pulsa «Nombre».':result.error;
- const extra=result.school?'Si se priorizan las insaturaciones, la cadena se nombra '+result.school+'.':
+ const extra=result.school?'En ejercicios que priorizan las insaturaciones se obtiene '+result.school+'.':
   result.also?'También se conoce como '+result.also+'.':'';
- $('nameNote').textContent=message||[extra,'El nombre no incluye estereoquímica.'].filter(Boolean).join(' ');
+ $('nameNote').textContent=message||[extra,result.checked?'Se han comprobado la estructura y la cadena principal.':'','El nombre no incluye estereoquímica.'].filter(Boolean).join(' ');
  $('nameActions').hidden=!!result.error;
  $('copyName').textContent='Copiar nombre';
  namePanel.showModal()

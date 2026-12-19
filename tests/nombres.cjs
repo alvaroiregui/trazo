@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const env = vm.createContext({console});
-for(const f of ['chem.js','nombres.js']){
+for(const f of ['chem.js','verificar.js','nombres.js']){
  vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),env);
 }
 
@@ -55,7 +55,61 @@ function check(str,expected,also,school){
  seen.add(str);
 }
 
+// The old name describes the same connectivity. A formula or graph match
+// alone must NOT let it through. Test the guard separately from generation.
+const sample=structure('C=CCCC(=C)CC=C');
+for(const [graph,badName,reason] of [
+ [sample,'2-(prop-2-en-1-il)hexa-1,5-dieno','cadena o numeración'],
+ [sample,'5-(metilideno)octa-1,7-dieno','cadena o numeración'],
+ [sample,'3-(metilideno)octa-1,7-dieno','conectividad'],
+ [sample,'4-metilocta-1,7-dieno','conectividad'],
+ [structure('C=C(CC)C#C'),'2-etilbut-1-en-3-ino','cadena o numeración'],
+ [structure('C#CCC=C'),'pent-4-en-1-ino','cadena o numeración'],
+ [structure('CCC(CC)C(C)CC'),'4-etil-3-metilhexano','cadena o numeración'],
+ [structure('CCC(CC)C(C)CC'),'3-metil-4-etilhexano','lectura del nombre']
+]){
+ const result=env.verifyHydrocarbon(graph,badName);
+ assert.equal(result.ok,false,badName);
+ assert.equal(result.reason,reason,badName);
+}
+assert.equal(env.organicName(sample).school,undefined);
+assert.equal(env.organicName(structure('C=C(CC)C#C')).family,'Enino');
+
+// If the second calculation disagrees, the app must withhold the name.
+const verify=env.verifyHydrocarbon;
+try{
+ env.verifyHydrocarbon=()=>({ok:false,reason:'cadena o numeración'});
+ const withheld=env.organicName(sample);
+ assert(!withheld.name);
+ assert.match(withheld.error,/confirmar/);
+}finally{env.verifyHydrocarbon=verify}
+
 const cases=[
+ // Blue Book P-45.2.1 (7–8) and P-45.2.2. Translate the substituents
+ // and order them alphabetically in Spanish before comparing.
+ ['CC(C)C(CC)CCC','3-etil-2-metilhexano'],
+ ['O=C(O)CCC(CCC)CC(C)C','ácido 6-metil-4-propilheptanoico'],
+ ['C=CCC(C=C(C)C)C(C)=CC','5-metil-4-(2-metilprop-1-en-1-il)hepta-1,5-dieno'],
+ ['O=C(O)CCC(C(Cl)CC)C(Br)C(Br)C','ácido 5,6-dibromo-4-(1-cloropropil)heptanoico'],
+ ['OCC(N)CCC(CC(Cl)CCO)C(C)CCCO','2-amino-5-(2-cloro-4-hidroxibutil)-6-metilnonano-1,9-diol'],
+ ['CC(O)C(Cl)C(C)C(CCC(O)C)C(C)CC(O)C','3-cloro-5-(3-hidroxibutil)-4,6-dimetilnonano-2,8-diol'],
+ ['CCC(=C)C(=C)CCCC','3,4-di(metilideno)octano'],
+ // PubChem reference structures, CID 53683358, 140064, 14502, 13856.
+ ['C=CCCC(=C)CC=C','4-(metilideno)octa-1,7-dieno'],
+ ['CCC(=C)C(=C)CC','3,4-dimetilidenohexano'],
+ ['C=C1CCCCC1','metilidenociclohexano'],
+ ['CC=C1CCCCC1','etilidenociclohexano'],
+ ['CCCC(=CC)CCC','4-etilidenoheptano'],
+ ['CC(=C1CCCCC1)C','(propan-2-ilideno)ciclohexano'],
+ ['CCCCCCC1CC1','hexilciclopropano'],
+ // Blue Book P-31.1.1 and P-14.4. All multiple bonds before double bonds.
+ ['C#CC=CC','pent-3-en-1-ino'],
+ ['C#CCC=C','pent-1-en-4-ino'],
+ ['C=C=C','propa-1,2-dieno'],
+ ['C=C(C)C=C','2-metilbuta-1,3-dieno'],
+ ['OCCC=C','but-3-en-1-ol'],
+ ['O=C(O)CC(=C)CC','ácido 3-metilidenopentanoico'],
+ ['CCC(CC)C(C)CC','3-etil-4-metilhexano'],
  ['CC(=O)NC1=CC=C(O)C=C1','N-(4-hidroxifenil)etanamida','paracetamol'],
  ['CC(=O)OC1=CC=C(Cl)C=C1','etanoato de 4-clorofenilo','acetato de 4-clorofenilo'],
  ['OCCOCCO','2-(2-hidroxietoxi)etan-1-ol','dietilenglicol'],
@@ -63,7 +117,7 @@ const cases=[
  ['CC(C)(C)C','2,2-dimetilpropano'],
  ['CCC(CC)(CC)C(C)C(C(C)C)CCC','3,3-dietil-4-metil-5-(propan-2-il)octano','3,3-dietil-5-isopropil-4-metiloctano'],
  ['C=CC(C)=CC#CCC','3-metilocta-1,3-dien-5-ino'],
- ['C=C(CC)C#C','2-etilbut-1-en-3-ino'],
+ ['C=C(CC)C#C','3-metilidenopent-1-ino'], // CID 74087
  ['C#CC(CC)C=C(C)C','3-etil-5-metilhex-4-en-1-ino'],
  ['C=CC(CCC)CCCC','4-eteniloctano','4-viniloctano','3-propilhept-1-eno'],
  ['C=CC(C)(CCC)C=CC','4-etenil-4-metilhept-2-eno',null,'3-metil-3-propilhexa-1,4-dieno'],
@@ -73,7 +127,7 @@ const cases=[
  ['OC1C(C)=CC(C)=CC1','2,4-dimetilciclohexa-2,4-dien-1-ol'],
  ['O=C1C(C)(C)C=CCC1','2,2-dimetilciclohex-3-en-1-ona'],
  ['C1CCCC1C1CCCCC1','ciclopentilciclohexano'],
- ['C=CC(C)(C1CCCC1)CC#CC','3-ciclopentil-3-metilhept-1-en-5-ino'],
+ ['C=CC(C)(C1CCCC1)CC#CC','(3-metilhept-1-en-5-in-3-il)ciclopentano',null,'3-ciclopentil-3-metilhept-1-en-5-ino'],
  ['C1=CC=CC=C1C1=CC=CC=C1','fenilbenceno','bifenilo'],
  ['C1=CC=CC=C1C=C','etenilbenceno','estireno'],
  ['CCC1=CC=C(C)C=C1','1-etil-4-metilbenceno','p-etiltolueno'],
@@ -96,7 +150,7 @@ const cases=[
  ['O=C(O)C1=CC=CC=C1C(=O)O','ácido benceno-1,2-dicarboxílico','ácido ftálico'],
  ['O=C(O)CC(O)(CC(=O)O)C(=O)O','ácido 2-hidroxipropano-1,2,3-tricarboxílico','ácido cítrico'],
  ['CC(=O)OC(C)C','etanoato de propan-2-ilo','acetato de isopropilo'],
- ['CC(=O)OC(C)(C)C','etanoato de 1,1-dimetiletilo','acetato de terc-butilo'],
+ ['CC(=O)OC(C)(C)C','etanoato de 2-metilpropan-2-ilo','acetato de terc-butilo'],
  ['CC(=O)OCC(C)C','etanoato de 2-metilpropilo','acetato de isobutilo'],
  ['CC(=O)OC(C)CC','etanoato de butan-2-ilo','acetato de sec-butilo'],
  ['CC(N)CC(=O)OC(C)C','3-aminobutanoato de propan-2-ilo','3-aminobutanoato de isopropilo'],

@@ -131,7 +131,7 @@ function organicName(m){
   // Cache by directed edge, since equivalent numberings visit the same branch.
   const cache=new Map();
   const common={'(propan-2-il)':'isopropil','(butan-2-il)':'sec-butil','(2-metilpropil)':'isobutil',
-   '(1,1-dimetiletil)':'terc-butil',etenil:'vinil','(prop-2-en-1-il)':'alil','(fenilmetil)':'bencil'};
+   '(2-metilpropan-2-il)':'terc-butil',etenil:'vinil','(prop-2-en-1-il)':'alil','(fenilmetil)':'bencil'};
   const classroom=s=>common[s]||s;
   function groupedRadicals(list,join=' '){
    const keys=[...new Set(list)].sort(alphabet);
@@ -154,7 +154,7 @@ function organicName(m){
     const groups=new Map(),locs=[],alpha=[];
     for(const [x,i] of path.entries())for(const j of adj[i]){
      if(j===anchor||path.includes(j))continue;
-     need(bond(i,j)===1,'Hay un enlace múltiple fuera del anillo que aún no se puede nombrar.');
+     need(C(j)||bond(i,j)===1,'Hay un enlace múltiple fuera del anillo que aún no se puede nombrar.');
      const name=C(j)?radical(j,i):hal[el(j)]||(el(j)==='O'?(degree(j)===1?'hidroxi':alkoxy(i,j)):
       el(j)==='N'&&degree(j)===1?'amino':null);
      need(name,'Este sustituyente del anillo no se puede nombrar como parte de un radical.');
@@ -170,65 +170,81 @@ function organicName(m){
    });
    return options.sort((a,b)=>compare(a.rank,b.rank))[0].name
   }
+  // P-29, P-32 and P-46. The order of the attachment bond gives the
+  // suffix. It must not be counted as an internal unsaturation.
   function branch(root,anchor){
-   need(C(root)&&bond(root,anchor)===1);
+   need(C(root));
+   const link=bond(root,anchor),ending=['','il','ilideno','ilidino'][link];
    const ring=ringOf.get(root);
-   if(ring)return ringBranch(ring,root,anchor);
-   const nodes=connected(root,new Set([anchor])),n=nodes.length;
+   if(ring){
+    if(link===1)return ringBranch(ring,root,anchor);
+    need(link===2&&!inRing(anchor)&&ring.every(i=>cyclicEdges[i].every(j=>bond(i,j)===1)&&
+     adj[i].every(j=>j===anchor||ring.includes(j))),
+     'No se admite este enlace múltiple entre un anillo y el resto de la estructura.');
+    return 'ciclo'+stems[ring.length]+'ilideno'
+   }
    const next=i=>adj[i].filter(j=>j!==anchor);
-   if(nodes.every(i=>C(i)&&!inRing(i)&&next(i).length<=2&&next(i).every(j=>bond(i,j)===1))){
-    need(n<stems.length,'Una de las ramificaciones supera los 20 carbonos.');
-    if(next(root).length<=1)return stems[n]+'il';
-    const arms=next(root).map(a=>connected(a,new Set([root])).length);
-    return '('+stems[n]+'an-'+(Math.min(...arms)+1)+'-il)'
+   // Cut the parent edge. Build all maximal paths *through* the point of
+   // attachment, not just paths starting there, e.g. but-3-en-2-yl.
+   function paths(i,previous){
+    const children=next(i).filter(j=>C(j)&&!inRing(j)&&j!==previous);
+    if(!children.length)return [[i]];
+    return children.flatMap(j=>paths(j,i).map(p=>[i,...p]))
    }
-   const routes=[];
-   function extend(path){
-    const i=path.at(-1),more=next(i).filter(j=>C(j)&&!inRing(j)&&j!==path.at(-2));
-    if(!more.length)routes.push(path);
-    else for(const j of more)extend([...path,j])
-   }
-   extend([root]);
+   const arms=next(root).filter(j=>C(j)&&!inRing(j)).map(j=>paths(j,root));
+   while(arms.length<2)arms.push([[]]);
    const options=[];
-   for(const path of routes){
-    const len=path.length,en=[],yn=[],locs=[],groups=new Map();
-    if(len>=stems.length)continue;
-    let ok=true;
-    for(const [x,i] of path.entries()){
-     if(x&&bond(path[x-1],i)===2)en.push(x);
-     if(x&&bond(path[x-1],i)===3)yn.push(x);
-     for(const j of next(i)){
-      if(path.includes(j))continue;
-      if(bond(i,j)!==1){ok=false;break}
-      const name=C(j)?radical(j,i):hal[el(j)]||(degree(j)===1&&el(j)==='O'?'hidroxi':null);
-      if(!name){ok=false;break}
-      if(!groups.has(name))groups.set(name,[]);
-      groups.get(name).push(x+1);locs.push(x+1)
+   for(let a=0;a<arms.length;a++)for(let b=0;b<arms.length;b++){
+    if(a===b)continue;
+    for(const left of arms[a])for(const right of arms[b]){
+     const path=[...left].reverse().concat(root,right),point=left.length+1;
+     const en=[],yn=[],locs=[],groups=new Map();
+     for(const [x,i] of path.entries()){
+      if(x&&bond(path[x-1],i)===2)en.push(x);
+      if(x&&bond(path[x-1],i)===3)yn.push(x);
+      for(const j of next(i)){
+       if(path.includes(j))continue;
+       if(!groups.has(x+1))groups.set(x+1,[]);
+       groups.get(x+1).push([j,i]);locs.push(x+1)
+      }
      }
-     if(!ok)break
+     const rank=[-path.length,-en.length-yn.length,-en.length,point,[...en,...yn].sort(num),en,-locs.length,locs];
+     options.push({rank,len:path.length,point,en,yn,groups})
     }
-    if(!ok)continue;
-    const prefix=[...groups.keys()].sort(alphabet).map(name=>{
-     const at=groups.get(name);
+   }
+   options.sort((a,b)=>compare(a.rank,b.rank));
+   const format=({len,point,en,yn,groups})=>{
+    need(len<stems.length,'Una de las ramificaciones supera los 20 carbonos.');
+    const labels=new Map(),alpha=[];
+    for(const [loc,attachments] of groups)for(const [j,i] of attachments){
+     const key=C(j)?radical(j,i):hal[el(j)]||
+      (degree(j)===1&&el(j)==='O'?(bond(i,j)===2?'oxo':'hidroxi'):null);
+     need(key,'Esta ramificación contiene un grupo que todavía no se puede nombrar con seguridad.');
+     if(!labels.has(key))labels.set(key,[]);
+     labels.get(key).push(loc)
+    }
+    const prefix=[...labels.keys()].sort(alphabet).map(name=>{
+     const at=labels.get(name);alpha.push(...at);
      return (len>1?at.join(',')+'-':'')+repeated(name,at.length)
     }).join('-');
     let base=stems[len];
-    if(!en.length&&!yn.length)base+='il';
-    else if(len===2)base+=en.length?'enil':'inil';
-    else{
-     if(en.length>1||(!en.length&&yn.length>1))base+='a';
-     if(en.length)base+='-'+en.join(',')+'-'+mul(en.length)+'en';
-     if(yn.length)base+='-'+yn.join(',')+'-'+mul(yn.length)+'in';
-     base+='-1-il'
-    }
+    if(!en.length&&!yn.length)base+=(point===1?'':'an-'+point+'-')+ending;
+    else if(len===2&&!prefix&&link===1)base+=(en.length?'enil':'inil');
+    else base+=multipleEndings(en,yn,false)+'-'+point+'-'+ending;
     const label=prefix+base;
-    const rank=[-len,-en.length-yn.length,-en.length,[...en,...yn].sort(num),en,-locs.length,locs];
-    options.push({rank,label})
+    return {alpha,label:prefix||base.includes('-')?'('+label+')':label}
+   };
+   return options.filter(o=>compare(o.rank,options[0].rank)===0).map(format)
+    .sort((a,b)=>compare(a.alpha,b.alpha)||a.label.localeCompare(b.label,'es'))[0].label
+  }
+  function multipleEndings(en,yn,omit,cyclicSize=0){
+   let result=en.length>1||(!en.length&&yn.length>1)?'a':'';
+   for(const [array,ending] of [[en,'en'],[yn,'in']]){
+    if(!array.length)continue;
+    const positions=array.map(k=>k===cyclicSize?'1('+k+')':k);
+    result+=(omit?'':'-'+positions.join(',')+'-')+mul(array.length)+ending
    }
-   need(options.length,'Una ramificación contiene enlaces o grupos que todavía no se pueden nombrar juntos.');
-   options.sort((a,b)=>compare(a.rank,b.rank)||a.label.localeCompare(b.label,'es'));
-   const label=options[0].label;
-   return /^(etenil|etinil)$/.test(label)?label:'('+label+')'
+   return result
   }
   const tail=(i,j)=>radical(attachedCarbon(i,j),j);
   function alkoxy(i,j){
@@ -272,12 +288,16 @@ function organicName(m){
      if(bond(i,j)===3)yn.push(x+1)
     }
     for(const k of adj[i]){
-     if(!path.includes(k)&&C(k)&&bond(i,k)>1)return;
      if(path.includes(k)||relevant.some(f=>external(f)&&f.i===k))continue;
-     if(!relevant.some(f=>f.i===i&&(f.j===k||bond(i,k)>1)))sub.push(x+1)
+     if(!relevant.some(f=>f.i===i&&(f.j===k||!C(k)&&bond(i,k)>1)))sub.push(x+1)
     }
    }
-   const rank=[-principal.length,-n,-(en.length+yn.length),-en.length,principal,[...en,...yn].sort(num),en,-sub.length,sub];
+   // P-44/P-45. Rank ALL parents before trying to spell any branch.
+   // If the winner cannot be described we must report that, not silently
+   // demote it in favour of a shorter chain. Benzene counts as three C=C.
+   const doubles=aromatic?3:en.length;
+   const rank=[-principal.length,cyclic?0:1,-n,-(doubles+yn.length),-doubles,
+    principal,[...en,...yn].sort(num),en,-sub.length,sub];
    candidates.push({path,cyclic,aromatic,n,en,yn,principal,relevant,rank})
   }
   for(const ring of rings){
@@ -322,7 +342,6 @@ function organicName(m){
     for(const k of adj[i]){
      if(path.includes(k)||here.some(f=>f.j===k)||external&&relevant.some(f=>f.i===k))continue;
      if(C(k)){
-      need(bond(i,k)===1);
       add(cyano.has(k)?'ciano':radical(k,i),loc);continue
      }
      if(hal[el(k)]){add(hal[el(k)],loc);continue}
@@ -356,12 +375,13 @@ function organicName(m){
    if(benz)base='bencen';
    else if(!unsat)base+='an';
    else{
-    if(en.length>1||(!en.length&&yn.length>1))base+='a';
-    for(const [array,ending] of [[en,'en'],[yn,'in']]){
-     if(!array.length)continue;
-     const omit=unsat===1&&!main&&((cyclic&&!first)||(!cyclic&&n<=3))||unsat===1&&n===2;
-     base+=(omit?'':'-'+array.join(',')+'-')+mul(array.length)+ending
-    }
+    const omit=unsat===1&&(!main&&((cyclic&&!first)||(!cyclic&&n<=3))||n===2);
+    base+=multipleEndings(en,yn,omit,cyclic?n:0)
+   }
+   // Separate the two adjacent 'o' vowels at the prefix/parent boundary.
+   const last=ordered.at(-1);
+   if(base.startsWith('o')&&last?.endsWith('ilideno')){
+    first=first.slice(0,-last.length)+'('+last+')'
    }
    let text;
    if(!main)text=first+base+'o';
@@ -385,7 +405,10 @@ function organicName(m){
    if(main==='acid')text='ácido '+text;
    if(main==='ester')text+=' de '+(total===1?alkyl:repeated(/[0-9]/.test(alkyl)?'('+alkyl+')':alkyl,total));
    const halogenated=ordered.some(k=>Object.values(hal).includes(k));
-   const family=benz&&main==='ol'?'Fenol':names[main]||(ether?'Éter':halogenated?'Derivado halogenado':benz?'Aromático':cyclic?'Hidrocarburo cíclico':yn.length&&en.length?'Enino':yn.length?'Alquino':en.length?'Alqueno':'Alcano');
+   const exocyclic=ordered.some(k=>k.endsWith('ilideno')||k.endsWith('ilideno)'));
+   const hasDouble=m.bonds.some(b=>b.n===2&&C(b.a)&&C(b.b));
+   const hasTriple=m.bonds.some(b=>b.n===3&&C(b.a)&&C(b.b));
+   const family=benz&&main==='ol'?'Fenol':names[main]||(ether?'Éter':halogenated?'Derivado halogenado':benz?'Aromático':cyclic?'Hidrocarburo cíclico':hasTriple&&hasDouble?'Enino':hasTriple?'Alquino':hasDouble?'Alqueno':'Alcano');
    let also=alternative[text];
    // Supply the classroom forms without changing the main, numbered name.
    const sites=ordered.flatMap(k=>prefix.get(k)).filter(v=>v!=='N');
@@ -432,12 +455,14 @@ function organicName(m){
     }).join('-');
     also=text.replace(first,other)
    }
-   return {name:text,also:also===text?undefined:also,family,alpha}
+   return {name:text,also:also===text?undefined:also,family,alpha,exocyclic}
   }
   function choose(pool){
    pool.sort((a,b)=>compare(a.rank,b.rank));
    const best=pool[0];
-   need(!main||main==='amine'||main==='ol'&&ether||best.principal.length===fg.length,
+   // Remaining OH groups are expressed as hydroxy prefixes on branches
+   // after maximising the number expressed by suffixes (P-45.2.2 examples).
+   need(!main||main==='amine'||main==='ol'||best.principal.length===fg.length,
     'No se pueden incluir todos los grupos principales en la misma cadena o ciclo.');
    const tied=pool.filter(c=>compare(c.rank,best.rank)===0);
    return tied.map(describe).sort((a,b)=>compare(a.alpha,b.alpha)||a.name.localeCompare(b.name,'es'))[0]
@@ -448,11 +473,16 @@ function organicName(m){
   const open=candidates.filter(c=>!c.cyclic&&c.principal.length===best.principal.length);
   const max=Math.max(...open.map(c=>c.en.length+c.yn.length));
   const moreBonds=max>best.en.length+best.yn.length;
-  if(!main&&!ether&&moreBonds&&(!best.aromatic||!result.also)){
+  if(!main&&!ether&&!result.exocyclic&&moreBonds&&(!best.aromatic||!result.also)){
    try{
     const school=choose(open.filter(c=>c.en.length+c.yn.length===max));
     if(school.name!==result.name)result.school=school.name
    }catch(err){if(!(err instanceof Unsupported))throw err}
+  }
+  if(!rings.length&&cs.length===ids.length){
+   const verification=verifyHydrocarbon(m,result.name);
+   if(!verification.ok)return fail('No se ha podido confirmar el nombre al comprobar la estructura y la cadena principal.');
+   result.checked=true
   }
   return result
  }catch(err){

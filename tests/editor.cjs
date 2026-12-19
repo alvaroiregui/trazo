@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const env = vm.createContext({ structuredClone, console });
-for (const file of ['chem', 'abreviada', 'layout', 'nombres']) {
+for (const file of ['chem', 'abreviada', 'layout', 'verificar', 'nombres']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file + '.js'), 'utf8'), env);
 }
 
