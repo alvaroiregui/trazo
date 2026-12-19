@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayuda · Help | Organic Molecule Draw</title>
+<style>
+*{box-sizing:border-box}body{width:min(92%,720px);margin:0 auto 50px;color:#19222a;background:white;font:16px/1.65 system-ui,sans-serif}header,footer{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:22px 0;border-bottom:1px solid #dee5ea}header a{text-decoration:none;font-weight:650;font-size:17px}footer{border-bottom:0;border-top:1px solid #dee5ea;margin-top:40px}a{color:#305f86;text-underline-offset:3px;overflow-wrap:anywhere}h1{line-height:1.12;font-size:clamp(30px,5.4vw,46px);letter-spacing:-.043em;margin:40px 0 24px}h2{font-size:20px;margin:28px 0 4px}p{margin:8px 0 16px}li{margin:9px 0}button{background:white;border:1px solid #c9d4de;padding:8px 16px;border-radius:10px;font:inherit;cursor:pointer}button:hover{background:#eff4f9}footer a{font-size:15px}
+</style></head>
+<body><header><a href="./">Organic Molecule Draw</a><button type="button" id="switch" hidden>English</button></header>
+<main><article lang="es"><h1>Ayuda</h1>
+<h2>Insertar una molécula</h2>
+<ol><li>En un ordenador, abre un documento de Google con permiso de edición y coloca el cursor donde quieres insertar el dibujo.</li>
+<li>En <b>Extensiones</b>, abre <b>Organic Molecule Draw</b> y elige <b>Dibujar molécula</b>.</li>
+<li>Arrastra para crear un enlace o elige un grupo funcional y pulsa en el lienzo. Para unirlo a la cadena, pulsa en un átomo.</li>
+<li>Elige la vista y pulsa <b>Insertar</b>. El fondo del PNG es transparente.</li></ol>
+<h2>Editar una imagen</h2>
+<p>Selecciona únicamente la imagen en línea. Abre <b>Editar molécula seleccionada</b> y confirma los cambios con <b>Actualizar</b>. Si cierras la ventana sin actualizar, se conserva la imagen anterior.</p>
+<h2>Si falta el menú o no se recupera el dibujo</h2>
+<p>Comprueba que usas la misma cuenta y el mismo complemento. Durante las pruebas, abre el enlace específico de la prueba. En un centro educativo el administrador puede restringir los complementos.</p>
+<p>Conserva el título alternativo de la imagen y el documento original. Una imagen descargada, una copia en otro documento o un dibujo creado con otra versión independiente no incluyen la estructura editable para este complemento.</p>
+<p>Si necesitas ayuda, indica el paso donde se produce el problema y el mensaje de error. No envíes documentos privados ni datos del alumnado.</p><h2>Contacto</h2><p>Álvaro Iregui · <a href="mailto:vano-osmotico-7v@icloud.com">vano-osmotico-7v@icloud.com</a></p></article>
+<article lang="en"><h1>Help</h1>
+<h2>Insert a molecule</h2>
+<ol><li>On a computer, open a Google document you can edit and place the cursor where you want the drawing.</li>
+<li>Under <b>Extensions</b>, open <b>Organic Molecule Draw</b> and choose <b>Draw molecule</b>.</li>
+<li>Drag to create a bond or choose a functional group and click the canvas. Click an atom to attach the group to a chain.</li>
+<li>Choose a display mode and click <b>Insert</b>. The PNG has a transparent background.</li></ol>
+<h2>Edit an image</h2>
+<p>Select just the inline image. Choose <b>Edit selected molecule</b> and click <b>Update</b> to save your changes. Closing the dialog without updating keeps your previous image.</p>
+<h2>Missing menu or drawing data</h2>
+<p>Check your account and add-on. During testing, use the specific test link. School administrators can restrict add-ons.</p>
+<p>Keep the original document and image alt title. Downloaded images, copies in other documents and drawings made with another independent version do not include editing data for this add-on.</p>
+<p>If you need help, specify the step that failed and any error message. Do not send private documents or student information.</p><h2>Contact</h2><p>Álvaro Iregui · <a href="mailto:vano-osmotico-7v@icloud.com">vano-osmotico-7v@icloud.com</a></p></article></main>
+<footer><a href="./">Organic Molecule Draw</a><a href="privacy.html">Privacidad / Privacy</a><a href="terms.html">Condiciones / Terms</a><a href="help.html">Ayuda / Help</a></footer>
+<script>
+const langButton=document.getElementById('switch');
+function renderLanguage(lang){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('article').forEach(el=>el.hidden=el.lang!==lang);
+ langButton.textContent=lang==='es'?'English':'Español';
+ langButton.hidden=false;
+}
+langButton.onclick=()=>renderLanguage(document.documentElement.lang==='es'?'en':'es');
+renderLanguage(navigator.language.startsWith('es')?'es':'en');
+</script></body></html>

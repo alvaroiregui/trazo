@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condiciones de uso · Terms of use | Organic Molecule Draw</title>
+<style>
+*{box-sizing:border-box}body{width:min(92%,720px);margin:0 auto 50px;color:#19222a;background:white;font:16px/1.65 system-ui,sans-serif}header,footer{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:22px 0;border-bottom:1px solid #dee5ea}header a{text-decoration:none;font-weight:650;font-size:17px}footer{border-bottom:0;border-top:1px solid #dee5ea;margin-top:40px}a{color:#305f86;text-underline-offset:3px;overflow-wrap:anywhere}h1{line-height:1.12;font-size:clamp(30px,5.4vw,46px);letter-spacing:-.043em;margin:40px 0 24px}h2{font-size:20px;margin:28px 0 4px}p{margin:8px 0 16px}li{margin:9px 0}button{background:white;border:1px solid #c9d4de;padding:8px 16px;border-radius:10px;font:inherit;cursor:pointer}button:hover{background:#eff4f9}footer a{font-size:15px}
+</style></head>
+<body><header><a href="./">Organic Molecule Draw</a><button type="button" id="switch" hidden>English</button></header>
+<main><article lang="es"><h1>Condiciones de uso</h1><p>Organic Molecule Draw es un complemento gratuito y sin publicidad de Álvaro Iregui para dibujar estructuras moleculares e insertarlas en documentos de Google. Puedes usarlo en clase, en casa o para preparar materiales. El complemento no requiere una cuenta adicional.</p><p>El editor representa los átomos y enlaces que dibujas. Revisa la estructura antes de usarla en ejercicios, apuntes o evaluaciones. No comprueba la nomenclatura, la estabilidad ni la exactitud química de una molécula.</p><p>Para editar un dibujo, conserva el documento original, el complemento y el título alternativo de la imagen en línea. El PNG por sí solo no contiene la estructura editable. El acceso puede depender de los permisos de Google y de la configuración de tu centro.</p><h2>Contacto</h2><p>Álvaro Iregui · <a href="mailto:vano-osmotico-7v@icloud.com">vano-osmotico-7v@icloud.com</a></p></article>
+<article lang="en"><h1>Terms of use</h1><p>Organic Molecule Draw is a free, ad-free add-on by Álvaro Iregui for drawing molecular structures and inserting them into Google documents. You can use it in class, at home or to prepare teaching materials. The add-on does not require a separate account.</p><p>The editor shows the atoms and bonds you draw. Check the structure before using it in worksheets, notes or assessments. It does not verify nomenclature, stability or chemical accuracy.</p><p>To edit a drawing, keep the original document, the add-on and the alt title of the inline image. A standalone PNG does not contain editable data. Access may depend on Google permissions and your school&#x27;s settings.</p><h2>Contact</h2><p>Álvaro Iregui · <a href="mailto:vano-osmotico-7v@icloud.com">vano-osmotico-7v@icloud.com</a></p></article></main>
+<footer><a href="./">Organic Molecule Draw</a><a href="privacy.html">Privacidad / Privacy</a><a href="terms.html">Condiciones / Terms</a><a href="help.html">Ayuda / Help</a></footer>
+<script>
+const langButton=document.getElementById('switch');
+function renderLanguage(lang){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('article').forEach(el=>el.hidden=el.lang!==lang);
+ langButton.textContent=lang==='es'?'English':'Español';
+ langButton.hidden=false;
+}
+langButton.onclick=()=>renderLanguage(document.documentElement.lang==='es'?'en':'es');
+renderLanguage(navigator.language.startsWith('es')?'es':'en');
+</script></body></html>

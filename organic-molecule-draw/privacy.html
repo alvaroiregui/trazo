@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidad · Privacy policy | Organic Molecule Draw</title>
+<style>
+*{box-sizing:border-box}body{width:min(92%,720px);margin:0 auto 50px;color:#19222a;background:white;font:16px/1.65 system-ui,sans-serif}header,footer{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:22px 0;border-bottom:1px solid #dee5ea}header a{text-decoration:none;font-weight:650;font-size:17px}footer{border-bottom:0;border-top:1px solid #dee5ea;margin-top:40px}a{color:#305f86;text-underline-offset:3px;overflow-wrap:anywhere}h1{line-height:1.12;font-size:clamp(30px,5.4vw,46px);letter-spacing:-.043em;margin:40px 0 24px}h2{font-size:20px;margin:28px 0 4px}p{margin:8px 0 16px}li{margin:9px 0}button{background:white;border:1px solid #c9d4de;padding:8px 16px;border-radius:10px;font:inherit;cursor:pointer}button:hover{background:#eff4f9}footer a{font-size:15px}
+</style></head>
+<body><header><a href="./">Organic Molecule Draw</a><button type="button" id="switch" hidden>English</button></header>
+<main><article lang="es"><h1>Política de privacidad</h1>
+<p>Organic Molecule Draw es un complemento de Álvaro Iregui para dibujar estructuras moleculares en Documentos de Google. El editor es gratuito y no incluye publicidad ni analítica propia.</p>
+<h2>Permisos y datos que se utilizan</h2>
+<p>El complemento solicita permiso para trabajar en el documento donde lo utilizas y mostrar la ventana del editor. Usa la posición del cursor para insertar el dibujo y la imagen seleccionada para actualizarla. Comprueba el identificador de la pestaña activa y usa el idioma de Google para elegir entre español e inglés. No necesita leer otros archivos de Drive, tu correo ni tu perfil.</p>
+<h2>Dónde se guarda cada dibujo</h2>
+<p>El editor crea una imagen PNG en tu navegador y la envía al proyecto de Google Apps Script para insertarla. Guarda los átomos, sus posiciones, los enlaces y la vista en propiedades asociadas a ese documento y al complemento. El título alternativo de la imagen contiene el identificador de la revisión. Las revisiones anteriores permiten deshacer cambios y editar las copias por separado.</p>
+<p>Google gestiona el acceso mediante los permisos del documento y del complemento. Los editores que usen el mismo complemento pueden modificar los dibujos. Evita compartir el documento con quien no deba acceder a ellos.</p>
+<h2>Conservación y eliminación</h2>
+<p>Las revisiones se conservan sin una caducidad automática. Borrar una imagen o revocar el acceso del complemento no borra los datos guardados. Si quieres conservar solo el resultado visual, copia el contenido a un documento nuevo sin los datos de edición y, cuando ya no necesites el original, elimínalo de Drive siguiendo las políticas de tu cuenta. Para consultas de eliminación, escribe al contacto de abajo sin adjuntar documentos privados.</p>
+<h2>Uso limitado y asistencia</h2>
+<p>El complemento no envía dibujos a Álvaro Iregui ni a otros servicios externos. No vende datos, no los utiliza para publicidad ni para entrenar modelos. El uso de información recibida a través de Google Workspace se ajusta a la <a href="https://developers.google.com/workspace/workspace-api-user-data-developer-policy">política de datos de Google Workspace</a>, incluidos sus requisitos de uso limitado.</p>
+<p>La demo web funciona en tu navegador y pierde los dibujos al recargar la página. GitHub Pages proporciona el alojamiento. Si escribes por correo, el desarrollador recibe tu dirección y tu mensaje para atender la consulta. Puedes solicitar su eliminación por la misma vía.</p><h2>Contacto</h2><p>Álvaro Iregui · <a href="mailto:vano-osmotico-7v@icloud.com">vano-osmotico-7v@icloud.com</a></p></article>
+<article lang="en"><h1>Privacy policy</h1>
+<p>Organic Molecule Draw is a Google Docs add-on by Álvaro Iregui for drawing molecular structures. The editor is free, with no advertising or built-in analytics.</p>
+<h2>Permissions and data use</h2>
+<p>The add-on requests access to the document where you use it and permission to display the editor dialog. It uses the cursor position to insert a drawing and the selected image to update it. It checks the active tab identifier and uses your Google language to choose English or Spanish. It does not need to read other Drive files, your email or your profile.</p>
+<h2>Where drawings are stored</h2>
+<p>The editor creates a PNG in your browser and sends it to the Google Apps Script project for insertion. It stores atoms, positions, bonds and display settings in properties attached to this document and add-on. The image’s alt title identifies the revision. Previous revisions support undo and independent editing of duplicates.</p>
+<p>Google controls access through document and add-on permissions. Editors using the same add-on can modify the drawings. Share your document only with people who should have access.</p>
+<h2>Retention and deletion</h2>
+<p>Revisions do not expire automatically. Removing an image or revoking access does not erase stored drawing data. To retain only the visual result, copy the contents into a new document without the editing data. When you no longer need the original, delete it from Drive in line with your account policies. For deletion questions, please use the contact below without sending private documents.</p>
+<h2>Limited use and support</h2>
+<p>The add-on does not send drawings to Álvaro Iregui or other external services. It does not sell data, use it for advertising or train models with it. Its use of Google Workspace information follows the <a href="https://developers.google.com/workspace/workspace-api-user-data-developer-policy">Google Workspace user data policy</a>, including its Limited Use requirements.</p>
+<p>The website demo runs in your browser and discards drawings on reload. GitHub Pages hosts the website. If you email the developer, your address and message are used to handle your inquiry. You may request their deletion by email.</p><h2>Contact</h2><p>Álvaro Iregui · <a href="mailto:vano-osmotico-7v@icloud.com">vano-osmotico-7v@icloud.com</a></p></article></main>
+<footer><a href="./">Organic Molecule Draw</a><a href="privacy.html">Privacidad / Privacy</a><a href="terms.html">Condiciones / Terms</a><a href="help.html">Ayuda / Help</a></footer>
+<script>
+const langButton=document.getElementById('switch');
+function renderLanguage(lang){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('article').forEach(el=>el.hidden=el.lang!==lang);
+ langButton.textContent=lang==='es'?'English':'Español';
+ langButton.hidden=false;
+}
+langButton.onclick=()=>renderLanguage(document.documentElement.lang==='es'?'en':'es');
+renderLanguage(navigator.language.startsWith('es')?'es':'en');
+</script></body></html>
