@@ -124,21 +124,22 @@ function linearMode(){return g.layout?g.layout==='linear':semi}
 
 // Shorten only the stroke between label boxes. Moving centers halfway would
 // leave no room for two adjacent CH₂ labels.
-function shortRatio(a,b,from,to){
+function shortRatio(a,b,from,to,order=1){
  const d=dist(a,b);if(d<1)return 1;
  const dx=(b.x-a.x)/d,dy=(b.y-a.y)/d;
- const padding=bondTrim(a,from,dx,dy)+bondTrim(b,to,-dx,-dy);
+ const offset=semi?bondOffset(order):0;
+ const padding=bondTrim(a,from,dx,dy,offset)+bondTrim(b,to,-dx,-dy,offset);
  return .5+.5*Math.min(1,padding/d)
 }
 
 // Work on the visible graph, including condensed groups. The editable
 // coordinates remain at full length, so toggling never introduces drift.
-function shortenSingles({points,links},labels){
+function shortenBonds({points,links},labels){
  const adj=points.map(()=>[]);
  for(const e of links){
   if(!e)continue;
   const {a,b,n}=e;
-  const ratio=n===1?shortRatio(points[a],points[b],labels[a],labels[b]):1;
+  const ratio=shortRatio(points[a],points[b],labels[a],labels[b],n);
   const link={a,b,ratio};
   adj[a].push(link);adj[b].push(link)
  }

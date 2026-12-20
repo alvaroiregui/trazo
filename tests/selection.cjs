@@ -183,6 +183,20 @@ async function testCopy(){
   ui.shortBonds.click();
   assert.equal(ui.shortBonds['aria-pressed'],false);
   assert(run('Math.abs(dist(scene.points[5],scene.points[8])-100)<1e-5'));
+  assert.match(html,/>\s*Acortar enlaces\s*<\/button>/);
+  for(const order of [2,3]){
+    ui.new.click();
+    ui.linear.click();
+    if(!run('g.shortBonds'))ui.shortBonds.click();
+    key(String(order));
+    drag({x:0,y:0},{x:80,y:0});
+    assert(run(`valid(g) && edge(0,1).n===${order}`));
+    assert(run('dist(scene.points[0],scene.points[1])<80'));
+    await ui.copy.onclick();
+    assert((await source.text()).includes(run('scene.markup')));
+    ui.shortBonds.click();
+    assert.equal(run('dist(scene.points[0],scene.points[1])'),100);
+  }
   console.log('OK · Portapapeles PNG, fondo transparente, selección y grupos abreviados');
 }
 testCopy().catch(error=>{console.error(error);process.exitCode=1});

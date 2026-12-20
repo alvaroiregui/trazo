@@ -268,10 +268,11 @@ function target(p){
  const alpha=drag.moved?Math.round(angle(a,p)/15)*15:i!=null?direction(i,+tool):linearMode()?0:-30;
  // Snap in visible coordinates, then add the full-length bond to the graph.
  let length=100;
- if(g.shortBonds&&tool==='1'){
-  const end=step(a,alpha),methyl=semi?compactText(end,'CH₃'):null;
-  const start=i!=null?scene.labels[i]:semi?compactText(a,'CH₃'):null;
-  length*=shortRatio(a,end,start,methyl)
+ if(g.shortBonds){
+  const end=step(a,alpha),title=['','CH₃','CH₂','CH'][+tool];
+  const terminal=p=>semi?compactText(p,title):null;
+  const start=i!=null?scene.labels[i]:terminal(a);
+  length*=shortRatio(a,end,start,terminal(end),+tool)
  }
  const b=j!=null?points[j]:step(a,alpha,length);
  const snap=j??find(b,i).i;

@@ -107,13 +107,13 @@ console.log('OK · Separación del subíndice en el butanal abreviado');
 // Compare the visible lines after clipping, not distances between atom centers.
 const lengths = view => Array.from(view.markup.matchAll(/<path d="M([^ ]+) ([^L]+)L([^ ]+) ([^"]+)"\/>/g),
   ([,x,y,u,v])=>Math.hypot(u-x,v-y));
-function checkLengths(factors) {
+function checkHalf(strokes) {
   const full = run('delete g.shortBonds;diagram()');
   const short = run('g.shortBonds=true;diagram()');
   const a = lengths(full), b = lengths(short);
-  assert.equal(a.length,factors.length);
+  assert.equal(a.length,strokes);
   assert.equal(b.length,a.length);
-  factors.forEach((f,i)=>assert(Math.abs(a[i]*f-b[i])<1e-6));
+  a.forEach((length,i)=>assert(Math.abs(length/2-b[i])<1e-6, `Trazo ${i}: ${length} → ${b[i]}`));
   assert.equal(run('delete g.shortBonds;diagram().markup'),full.markup);
 }
 for (const mode of ['semi=abbreviated=false','semi=true;abbreviated=false','semi=abbreviated=true']) {
@@ -122,19 +122,26 @@ for (const mode of ['semi=abbreviated=false','semi=true;abbreviated=false','semi
        for(let i=0;i<5;i++)add(i,0);add(2,-90);add(4,-90)`);
   for (const shape of ['linear','angles']) {
     run(`arrange('${shape}')`);
-    checkLengths(Array(7).fill(.5));
+    checkHalf(7);
   }
   run(`g=molecules.blank();atom({x:0,y:0});add(0,0);add(1,0,'C',2);add(2,0);add(3,0,'C',3)`);
-  checkLengths([.5,1,1,.5,1,1,1]);
+  checkHalf(7);
   run("g=molecules.blank();g.layout='linear';place('aldehyde',{x:0,y:0})");
-  checkLengths(run('abbreviated')?[.5]:run('semi')?[.5,.5,1,1]:[.5,1,1]);
+  checkHalf(run('abbreviated')?1:run('semi')?4:3);
+  for (const [el,order] of [['O',1],['O',2],['N',1],['N',2],['N',3],['Cl',1],['S',2],['C',2],['C',3]]) {
+    for (const angle of [0,30,45,90,150,210,315]) {
+      run(`g=molecules.blank();atom({x:0,y:0});add(0,${angle},'${el}',${order})`);
+      // A condensed CHO or CN has no visible internal bond.
+      if(run('projectedStructure().links[0]')) checkHalf(el==='O'&&order===2&&run('semi')?4:order);
+    }
+  }
   run('aspirin()');
   const original=run('JSON.stringify(g)');
   assert(run('g.shortBonds=true;diagram().points.every(p=>Number.isFinite(p.x+p.y))'));
   assert.equal(run('delete g.shortBonds;JSON.stringify(g)'),original);
 }
 run("semi=abbreviated=false;g=molecules.blank();ring({x:0,y:0},6)");
-checkLengths(Array(6).fill(.5));
+checkHalf(6);
 run("g=molecules.blank();ring({x:0,y:0},6,true);add(0,-90)");
-checkLengths([...Array(9).fill(1),.5]);
-console.log('OK · Enlaces simples al 50 %, ramificaciones, anillos y enlaces múltiples');
+checkHalf(10);
+console.log('OK · Acortar enlaces · ramificaciones, anillos, enlaces múltiples y heteroátomos');

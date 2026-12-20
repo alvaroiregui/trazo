@@ -168,6 +168,11 @@ function label(i){
 function atomBoxes(p,q){
  return q?[q,...(q.attached||[])]:[{cx:p.x,cy:p.y,rx:2,ry:2}]
 }
+function bondOffset(order){
+ if(order===2)return semi?4:5.6;
+ if(order===3)return semi?7:10;
+ return 0
+}
 function bondTrim(p,q,dx,dy,offset=0){
  if(!q)return 0;
  // Keep both outer strokes of a multiple bond outside the label.
@@ -182,7 +187,7 @@ function diagram(ids=null){
  const projection=projectedStructure(),{points,owner,links}=projection;
  const labels=points.map((p,i)=>owner[i]!==i?null:abbreviated?compactLabel(i,projection):label(i));
  // Compute spacing before filtering, so a copied selection exactly matches the canvas.
- if(g.shortBonds)shortenSingles(projection,labels);
+ if(g.shortBonds)shortenBonds(projection,labels);
  if(ids)labels.forEach((q,i)=>{if(!included(i))labels[i]=null});
  let lines='',l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
  points.forEach((p,i)=>{
@@ -218,12 +223,21 @@ function diagram(ids=null){
    lines+='<path d="M'+(a.x+ux*start-uy*off)+' '+(a.y+uy*start+ux*off)+'L'+(a.x+ux*end-uy*off)+' '+(a.y+uy*end+ux*off)+'"/>'
   };
   if(!e||e.n===1)return line(0);
+  const offset=bondOffset(e.n);
   if(e.n===2){
    const sign=inside(g.bonds[idx]);
-   if(sign){line(0);line(sign*(semi?9:13),semi?4:9)}
-   else {line(semi?4:5.6,0,true);line(semi?-4:-5.6,0,true)}
+   if(sign){
+    const scale=g.shortBonds?d/dist(g.atoms[e.a],g.atoms[e.b]):1;
+    line(0);line(sign*(semi?9:13)*scale,(semi?4:9)*scale)
+   }else {line(offset,0,true);line(-offset,0,true)}
   }
-  if(e.n===3){line(0);line(semi?7:10);line(semi?-7:-10)}
+  if(e.n===3){
+   // The center stroke starts closer to the letters on a diagonal.
+   // Split that difference between the two ends after shortening.
+   const extra=(p,q,x,y)=>bondTrim(p,q,x,y,offset)-bondTrim(p,q,x,y);
+   const cut=g.shortBonds&&semi?(extra(a,from,ux,uy)+extra(z,to,-ux,-uy))/4:0;
+   line(0,cut);line(offset);line(-offset)
+  }
  }
  if(!g.atoms.length){l=-100;r=100;t=-100;b=100}
  let dots='';
