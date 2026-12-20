@@ -119,22 +119,56 @@ function inside(e){
  const a=g.atoms[e.a],b=g.atoms[e.b];
  return Math.sign((b.x-a.x)*(y/count-a.y)-(b.y-a.y)*(x/count-a.x))
 }
+// Aldehyde hydrogens belong to the drawing only. Keep the carbon as the
+// editable atom so saved files and the other two views use the same graph.
+function aldehydeHydrogens(i,es,h){
+ if(!semi||!h||g.atoms[i].el!=='C')return [];
+ const oxygen=es.find(e=>e.n===2&&g.atoms[other(e,i)].el==='O');
+ if(!oxygen)return [];
+ const p=g.atoms[i],o=angle(p,g.atoms[other(oxygen,i)]);
+ const spread=linearMode()?90:120;
+ if(h===2)return [step(p,o-spread),step(p,o+spread)];
+ const neighbor=g.atoms[other(es.find(e=>e!==oxygen),i)];
+ if(neighbor.el!=='C')return [];
+ const chain=angle(p,neighbor);
+ // A straight chain continues through C to H. Otherwise bisect the free angle.
+ const square=Math.abs(Math.cos((o-chain)*rad))<.01;
+ return [step(p,square?chain+180:direction(i))]
+}
 function label(i){
- let p=g.atoms[i],es=edges(i);
+ const p=g.atoms[i],es=edges(i);
  if(!semi&&p.el==='C'&&es.length)return null;
- const h=hCount(i),hyd=h?'H'+(h>1?sub(h):''):'';
+ const count=hCount(i),hydrogens=aldehydeHydrogens(i,es,count);
+ const h=hydrogens.length?0:count,hyd=h?'H'+(h>1?sub(h):''):'';
  const size=semi?23:35,w=size*(p.el.length===2?1.04:.75),hw=size*(h>1?1.13:h?.74:0);
  const dirs=es.map(e=>angle(p,g.atoms[other(e,i)])*rad);
  const left=dirs.some(a=>Math.cos(a)<-.35),right=dirs.some(a=>Math.cos(a)>.35);
- const flip=right&&(!left||dirs.reduce((s,a)=>s+Math.cos(a),0)>.1);
- let vertical=hyd&&left&&right&&(!semi||p.el!=='C'||es.length>2);
- let above=dirs.reduce((s,a)=>s+Math.sin(a),0)>=0;
- const cx=vertical?p.x:p.x+(flip?-hw:hw)/2;
- const cy=p.y+(vertical?(above?-1:1)*size*.47:0);
- const rx=(vertical?Math.max(w,hw):w+hw)/2+size*.16,ry=size*(vertical?1.02:.52);
+ const carbon=semi&&p.el==='C';
+ const flip=!carbon&&right&&(!left||dirs.reduce((s,a)=>s+Math.cos(a),0)>.1);
+ const vertical=hyd&&left&&right&&!carbon;
+ const above=dirs.reduce((s,a)=>s+Math.sin(a),0)>=0;
+ // Always read carbon labels from C to H. Center the whole label on the
+ // chain, but keep vertical branches aligned with the carbon itself.
+ const centered=vertical||carbon&&es.length<=2&&dirs.every(a=>Math.abs(Math.cos(a))>.35);
+ const cx=centered?p.x:p.x+(flip?-hw:hw)/2;
+ const extra=carbon&&h>1?size*.32:0;
+ const cy=p.y+(vertical?(above?-1:1)*size*.47:0)+extra/2;
+ const rx=(vertical?Math.max(w,hw):w+hw)/2+size*(carbon ? .21 : .16);
+ const ry=size*(vertical ? 1.02 : carbon ? .58 : .52)+extra/2;
  const txt=(x,y,s)=>'<text x="'+x+'" y="'+(y+size*.35)+'" font-size="'+size+'">'+s+'</text>';
- let markup=vertical?txt(p.x,p.y,p.el)+txt(p.x,p.y+(above?-1:1)*size*.94,hyd):txt(cx,p.y,flip?hyd+p.el:p.el+hyd);
- return {cx,cy,rx,ry,markup}
+ const markup=vertical?txt(p.x,p.y,p.el)+txt(p.x,p.y+(above?-1:1)*size*.94,hyd):txt(cx,p.y,flip?hyd+p.el:p.el+hyd);
+ const attached=hydrogens.map(({x,y})=>({cx:x,cy:y,rx,ry}));
+ return {cx,cy,rx,ry,attached,markup:markup+hydrogens.map(p=>txt(p.x,p.y,'H')).join('')}
+}
+function atomBoxes(p,q){
+ return q?[q,...(q.attached||[])]:[{cx:p.x,cy:p.y,rx:2,ry:2}]
+}
+function bondTrim(p,q,dx,dy,offset=0){
+ if(!q)return 0;
+ // Keep both outer strokes of a multiple bond outside the label.
+ const x=q.rx+Math.abs(dy*offset),y=q.ry+Math.abs(dx*offset);
+ return Math.min(Math.abs(dx)<1e-5?Infinity:(q.cx-p.x+Math.sign(dx)*x)/dx,
+                 Math.abs(dy)<1e-5?Infinity:(q.cy-p.y+Math.sign(dy)*y)/dy)
 }
 // Filter the original drawing so copying a fragment keeps its visible
 // hydrogen counts, condensed labels and ring bond directions.
@@ -144,33 +178,37 @@ function diagram(ids=null){
  let labels=points.map((p,i)=>!included(i)||owner[i]!==i?null:abbreviated?compactLabel(i,projection):label(i)),lines='',l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
  points.forEach((p,i)=>{
   if(!included(i)||owner[i]!==i)return;
-  let {cx,cy,rx,ry}=labels[i]||{cx:p.x,cy:p.y,rx:2,ry:2};
-  l=Math.min(l,cx-rx);r=Math.max(r,cx+rx);t=Math.min(t,cy-ry);b=Math.max(b,cy+ry)
+  const q=labels[i];
+  for(const {cx,cy,rx,ry} of atomBoxes(p,q)){
+   l=Math.min(l,cx-rx);r=Math.max(r,cx+rx);t=Math.min(t,cy-ry);b=Math.max(b,cy+ry)
+  }
+  for(const h of q?.attached||[]){
+   drawBond(p,{x:h.cx,y:h.cy},q,h)
+  }
  });
  const sw=semi?2.45:3.55;
  for(const [idx,e] of links.entries()){
   if(!e||!included(e.a)||!included(e.b))continue;
-  const a=points[e.a],z=points[e.b],d=dist(a,z);if(d<1)continue;
+  drawBond(points[e.a],points[e.b],labels[e.a],labels[e.b],e,idx)
+ }
+ function drawBond(a,z,from,to,e,idx){
+  const d=dist(a,z);if(d<1)return;
   const ux=(z.x-a.x)/d,uy=(z.y-a.y)/d;
-  function trim(i,dx,dy){
-   const q=labels[i];if(!q)return 0;
-   let p=points[i];
-   return Math.min(Math.abs(dx)<1e-5?Infinity:(q.cx-p.x+Math.sign(dx)*q.rx)/dx,Math.abs(dy)<1e-5?Infinity:(q.cy-p.y+Math.sign(dy)*q.ry)/dy)
-  }
-  let s=trim(e.a,ux,uy),f=d-trim(e.b,-ux,-uy);
   const line=(off,cut=0,join=false)=>{
+   const margin=semi&&!abbreviated?off:0;
+   const s=bondTrim(a,from,ux,uy,margin),f=d-bondTrim(z,to,-ux,-uy,margin);
    function junction(i){
-    if(!join||labels[i])return 0;
+    if(labels[i])return 0;
     const adjacent=edges(i).filter(k=>k!==e);
     if(adjacent.length!==2)return 0;
     const [u,v]=adjacent.map(k=>angle(g.atoms[i],g.atoms[other(k,i)]));
     return Math.cos((u-v)*rad)<-.995?0:3.2
    }
-   let start=s+cut-junction(e.a),end=f-cut+junction(e.b);
+   let start=s+cut-(join?junction(e.a):0),end=f-cut+(join?junction(e.b):0);
    if(f-s<=2*cut)return;
    lines+='<path d="M'+(a.x+ux*start-uy*off)+' '+(a.y+uy*start+ux*off)+'L'+(a.x+ux*end-uy*off)+' '+(a.y+uy*end+ux*off)+'"/>'
   };
-  if(e.n===1)line(0);
+  if(!e||e.n===1)return line(0);
   if(e.n===2){
    const sign=inside(g.bonds[idx]);
    if(sign){line(0);line(sign*(semi?9:13),semi?4:9)}

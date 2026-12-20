@@ -129,7 +129,7 @@ function find(p,skip=-1){
  let radius=Math.min(37,Math.max(14,15/scale)),hit={};
  scene.points.forEach((v,i)=>{
   if(i===skip||scene.owner[i]!==i)return;let q=scene.labels[i],d=dist(p,v);
-  if(q&&Math.abs(q.cx-p.x)<=q.rx&&Math.abs(q.cy-p.y)<=q.ry)d=0;
+  if(q&&(tool==='select'?atomBoxes(v,q):[q]).some(b=>Math.abs(b.cx-p.x)<=b.rx&&Math.abs(b.cy-p.y)<=b.ry))d=0;
   if(d<radius){hit={i};radius=d}
  });
  if(hit.i!=null)return hit;
@@ -152,7 +152,7 @@ function enclosed(box){
  scene.points.forEach((p,i)=>{
   if(scene.owner[i]!==i)return;
   const q=scene.labels[i];
-  if(contains(box,p)||q&&contains(box,{x:q.cx,y:q.cy})){
+  if(contains(box,p)||q&&atomBoxes(p,q).some(b=>contains(box,{x:b.cx,y:b.cy}))){
    for(const j of scene.groups.get(i)?.indices??[i])ids.add(j)
   }
  });
@@ -162,8 +162,9 @@ function selectionBounds(ids){
  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
  for(const i of ids){
   if(scene.owner[i]!==i)continue;
-  const p=scene.points[i],{cx,cy,rx,ry}=scene.labels[i]||{cx:p.x,cy:p.y,rx:2,ry:2};
-  l=Math.min(l,cx-rx);r=Math.max(r,cx+rx);t=Math.min(t,cy-ry);b=Math.max(b,cy+ry)
+  for(const {cx,cy,rx,ry} of atomBoxes(scene.points[i],scene.labels[i])){
+   l=Math.min(l,cx-rx);r=Math.max(r,cx+rx);t=Math.min(t,cy-ry);b=Math.max(b,cy+ry)
+  }
  }
  const pad=12/scale;
  return {l:l-pad,r:r+pad,t:t-pad,b:b+pad}

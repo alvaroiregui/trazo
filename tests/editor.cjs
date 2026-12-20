@@ -42,3 +42,52 @@ for (const [key, labels] of examples) {
   }
 }
 console.log('OK · ' + examples.length + ' estructuras en dos disposiciones y tres vistas');
+
+const run = script => vm.runInContext(script, env);
+run(`semi=true; abbreviated=false; g=molecules.blank();
+     atom({x:0,y:0});add(0,-30);add(1,30);add(2,-30);add(3,30);add(2,90);add(5,15)`);
+const branch = run('diagram()');
+assert.match(branch.labels[0].markup, />CH₃<\/text>$/);
+assert.match(branch.labels[5].markup, />CH₂<\/text>$/);
+assert.match(branch.labels[2].markup, />CH<\/text>$/);
+assert.equal(branch.labels[2].cy, branch.points[2].y);
+const strokes = [...branch.markup.matchAll(/<path d="M([^ ]+) ([^L]+)L([^ ]+) ([^"]+)"/g)];
+for (const i of [1,3]) {
+  const box = branch.labels[i], p = branch.points[i];
+  assert.match(box.markup, />CH₂<\/text>/);
+  // Both diagonals must clear the full width of CH₂, including its subscript.
+  assert(+strokes[i-1][3] <= p.x - 25);
+  assert(+strokes[i][1] >= p.x + 25);
+}
+
+for (const [order,expected] of [[1,'CH₃'],[2,'CH₂'],[3,'CH']]) {
+  for (let angle = 0; angle < 360; angle += 15) {
+    const pair = run(`g=molecules.blank();atom({x:0,y:0});add(0,${angle},'C',${order});diagram()`);
+    for (const q of pair.labels) assert(q.markup.includes('>'+expected+'</text>'));
+    assert.equal((pair.markup.match(/<path /g)||[]).length,order);
+  }
+}
+
+for (const layout of ['linear','angles']) {
+  env.layout = layout;
+  run("g=molecules.blank();g.layout=layout;place('acid',{x:0,y:0})");
+  const oh = run('g.atoms[3]');
+  run("g=molecules.blank();g.layout=layout;place('aldehyde',{x:0,y:0})");
+  const saved = run('JSON.stringify(g)');
+  const view = run('diagram()');
+  assert.match(view.markup, />C<\/text>/);
+  assert.match(view.markup, />H<\/text>/);
+  assert.equal((view.markup.match(/<path /g)||[]).length,4);
+  const [h] = view.labels[1].attached;
+  assert(Math.hypot(h.cx-oh.x,h.cy-oh.y)<1e-6);
+  assert(view.r >= h.cx+h.rx && view.b >= h.cy+h.ry);
+  assert.equal(run('JSON.stringify(g)'),saved);
+  assert.doesNotMatch(run('semi=false;diagram().markup'),/>H<\/text>/);
+  assert.match(run('semi=abbreviated=true;diagram().markup'),/>CHO<\/text>/);
+  run('abbreviated=false');
+}
+run("g=molecules.blank();atom({x:0,y:0});add(0,-90,'O',2)");
+assert.equal(run('diagram().labels[0].attached.length'),2);
+run("add(0,0,'O')");
+assert.doesNotMatch(run('diagram().markup'),/>H<\/text>/);
+console.log('OK · Márgenes de CH₂, CH horizontal y enlaces C–H de aldehídos');

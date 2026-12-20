@@ -139,6 +139,19 @@ async function testCopy(){
   assert.doesNotMatch(fragment,/<rect|<path|<circle/);
   assert.equal((fragment.match(/<text /g)||[]).length,1);
   assert.equal(graph(),aspirin);
+  // A selected aldehyde must include the drawn hydrogen without adding an atom.
+  ui.semi.click();
+  run("g=molecules.blank();g.layout='angles';place('aldehyde',{x:0,y:0});render();fit()");
+  const {cx,cy,rx,ry}=run('scene.labels[1].attached[0]');
+  drag({x:cx-16,y:cy-16},{x:cx+16,y:cy+16});
+  assert(run('selection.ids.size===1 && selection.ids.has(1)'));
+  const box=run('selectionBounds(selection.ids)');
+  assert(box.r>cx+rx && box.b>cy+ry);
+  key('c',{metaKey:true});
+  const aldehyde=await source.text();
+  assert.match(aldehyde,/>H<\/text>/);
+  assert.equal((aldehyde.match(/<path /g)||[]).length,1);
+  assert(run('g.atoms.length===3 && valid(g)'));
   console.log('OK · Portapapeles PNG, fondo transparente, selección y grupos abreviados');
 }
 testCopy().catch(error=>{console.error(error);process.exitCode=1});
