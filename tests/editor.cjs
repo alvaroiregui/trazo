@@ -91,3 +91,15 @@ assert.equal(run('diagram().labels[0].attached.length'),2);
 run("add(0,0,'O')");
 assert.doesNotMatch(run('diagram().markup'),/>H<\/text>/);
 console.log('OK · Márgenes de CH₂, CH horizontal y enlaces C–H de aldehídos');
+
+// The descending diagonal in abbreviated butanal used to touch the first ₂.
+run(`g=molecules.blank();g.layout='angles';atom({x:0,y:0});
+     add(0,-30);add(1,30);group(null,2,'aldehyde',-30)`);
+const expanded = run('diagram()');
+const compact = run('abbreviated=true;diagram()');
+assert.equal(compact.labels.filter(Boolean).map(q=>q.title).join(' '),'CH₃ CH₂ CH₂ CHO');
+const diagonal = [...compact.markup.matchAll(/<path d="M([^ ]+) [^"]+"\/>/g)][1];
+assert(Number(diagonal[1]) >= compact.points[1].x + 25);
+assert(expanded.markup.includes(diagonal[0]));
+assert.equal(run('abbreviated=false;diagram().markup'),expanded.markup);
+console.log('OK · Separación del subíndice en el butanal abreviado');

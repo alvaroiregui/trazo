@@ -195,7 +195,7 @@ function diagram(ids=null){
   const d=dist(a,z);if(d<1)return;
   const ux=(z.x-a.x)/d,uy=(z.y-a.y)/d;
   const line=(off,cut=0,join=false)=>{
-   const margin=semi&&!abbreviated?off:0;
+   const margin=semi?off:0;
    const s=bondTrim(a,from,ux,uy,margin),f=d-bondTrim(z,to,-ux,-uy,margin);
    function junction(i){
     if(labels[i])return 0;

@@ -71,5 +71,9 @@ function compactLabel(i,projection){
  const size=23;
  const width=Array.from(title).reduce((a,c)=>a+({C:.73,H:.73,O:.79,N:.73,I:.29,l:.23,r:.34,'₂':.42,'₃':.42,'₄':.42}[c]??.69),0)*size;
  const markup='<text x="'+p.x+'" y="'+(p.y+size*.35)+'" font-size="'+size+'">'+title+'</text>';
- return {cx:p.x,cy:p.y,rx:width/2+4,ry:size*.53,markup,title}
+ // Reserve the same space below subscripts as in the semi-developed view.
+ // Only the clipping box moves down. The label stays on the chain.
+ const extra=/[₂₃₄]/.test(title)?size*.32:0;
+ const rx=width/2+(extra ? size*.21 : 4),ry=size*(extra ? .58 : .53)+extra/2;
+ return {cx:p.x,cy:p.y+extra/2,rx,ry,markup,title}
 }
