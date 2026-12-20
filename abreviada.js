@@ -68,6 +68,9 @@ function compactLabel(i,projection){
   const reverse=el!=='C'&&ns.length===1&&g.atoms[other(ns[0],i)].x>p.x+1;
   title=reverse?suffix+el:el+suffix
  }
+ return compactText(p,title)
+}
+function compactText(p,title){
  const size=23;
  const width=Array.from(title).reduce((a,c)=>a+({C:.73,H:.73,O:.79,N:.73,I:.29,l:.23,r:.34,'₂':.42,'₃':.42,'₄':.42}[c]??.69),0)*size;
  const markup='<text x="'+p.x+'" y="'+(p.y+size*.35)+'" font-size="'+size+'">'+title+'</text>';

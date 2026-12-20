@@ -121,3 +121,66 @@ function arrange(layout){
  }
 }
 function linearMode(){return g.layout?g.layout==='linear':semi}
+
+// Shorten only the stroke between label boxes. Moving centers halfway would
+// leave no room for two adjacent CH₂ labels.
+function shortRatio(a,b,from,to){
+ const d=dist(a,b);if(d<1)return 1;
+ const dx=(b.x-a.x)/d,dy=(b.y-a.y)/d;
+ const padding=bondTrim(a,from,dx,dy)+bondTrim(b,to,-dx,-dy);
+ return .5+.5*Math.min(1,padding/d)
+}
+
+// Work on the visible graph, including condensed groups. The editable
+// coordinates remain at full length, so toggling never introduces drift.
+function shortenSingles({points,links},labels){
+ const adj=points.map(()=>[]);
+ for(const e of links){
+  if(!e)continue;
+  const {a,b,n}=e;
+  const ratio=n===1?shortRatio(points[a],points[b],labels[a],labels[b]):1;
+  const link={a,b,ratio};
+  adj[a].push(link);adj[b].push(link)
+ }
+ // Each cyclic block must use a common scale to close every ring. Use
+ // the largest required ratio to protect labels and multiple bonds.
+ const seen=[],low=[],stack=[];
+ let time=0;
+ function visit(i,parent){
+  low[i]=seen[i]=++time;
+  for(const e of adj[i]){
+   const j=other(e,i);
+   if(e===parent||seen[j]>=seen[i])continue;
+   stack.push(e);
+   if(seen[j]){low[i]=Math.min(low[i],seen[j]);continue}
+   visit(j,e);
+   low[i]=Math.min(low[i],low[j]);
+   if(low[j]<seen[i])continue;
+   const block=[];
+   do{block.push(stack.pop())}while(block.at(-1)!==e);
+   const ratio=Math.max(...block.map(k=>k.ratio));
+   for(const k of block)k.ratio=ratio
+  }
+ }
+ const shifts=[];
+ for(let root=0;root<points.length;root++){
+  if(seen[root]||!adj[root].length)continue;
+  visit(root,null);
+  // Keep the centroid of each separate molecule in place.
+  const ids=[root];shifts[root]={x:0,y:0};
+  let sx=0,sy=0;
+  for(const i of ids)for(const e of adj[i]){
+   const j=other(e,i);if(shifts[j])continue;
+   const x=shifts[i].x+(points[j].x-points[i].x)*(e.ratio-1);
+   const y=shifts[i].y+(points[j].y-points[i].y)*(e.ratio-1);
+   shifts[j]={x,y};ids.push(j);sx+=x;sy+=y
+  }
+  for(const i of ids){
+   const dx=shifts[i].x-sx/ids.length,dy=shifts[i].y-sy/ids.length;
+   points[i]={...points[i],x:points[i].x+dx,y:points[i].y+dy};
+   const q=labels[i];if(!q)continue;
+   for(const box of atomBoxes(points[i],q)){box.cx+=dx;box.cy+=dy}
+   q.markup='<g transform="translate('+dx+' '+dy+')">'+q.markup+'</g>'
+  }
+ }
+}

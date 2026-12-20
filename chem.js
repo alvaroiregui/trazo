@@ -19,6 +19,7 @@ function atom(p,el='C'){return g.atoms.push({x:p.x,y:p.y,el})-1}
 function connect(a,b,n=1){if(a===b)return;let e=edge(a,b);if(e)e.n=n;else g.bonds.push({a,b,n})}
 function add(i,a,el='C',n=1){const j=atom(step(g.atoms[i],a),el);connect(i,j,n);return j}
 function valid(m){
+ if(m?.shortBonds!==undefined&&typeof m.shortBonds!=='boolean')return false;
  if(!m||!['angles','linear',undefined].includes(m.layout)||typeof m.name!=='string'||m.name.length>140||!Array.isArray(m.atoms)||!Array.isArray(m.bonds)||m.atoms.length>800||m.bonds.length>1200)return false;
  const seen=new Set(),h=[];
  for(const a of m.atoms){if(!a||typeof a.el!=='string'||!Object.hasOwn(valence,a.el)||![a.x,a.y].every(x=>Number.isFinite(x)&&Math.abs(x)<100000))return false;h.push(valence[a.el])}
@@ -157,6 +158,10 @@ function label(i){
  const ry=size*(vertical ? 1.02 : carbon ? .58 : .52)+extra/2;
  const txt=(x,y,s)=>'<text x="'+x+'" y="'+(y+size*.35)+'" font-size="'+size+'">'+s+'</text>';
  const markup=vertical?txt(p.x,p.y,p.el)+txt(p.x,p.y+(above?-1:1)*size*.94,hyd):txt(cx,p.y,flip?hyd+p.el:p.el+hyd);
+ if(g.shortBonds)for(const z of hydrogens){
+  const ratio=shortRatio(p,z,{cx,cy,rx,ry},{cx:z.x,cy:z.y,rx,ry});
+  z.x=p.x+(z.x-p.x)*ratio;z.y=p.y+(z.y-p.y)*ratio
+ }
  const attached=hydrogens.map(({x,y})=>({cx:x,cy:y,rx,ry}));
  return {cx,cy,rx,ry,attached,markup:markup+hydrogens.map(p=>txt(p.x,p.y,'H')).join('')}
 }
@@ -175,7 +180,11 @@ function bondTrim(p,q,dx,dy,offset=0){
 function diagram(ids=null){
  const included=i=>!ids||ids.has(i);
  const projection=projectedStructure(),{points,owner,links}=projection;
- let labels=points.map((p,i)=>!included(i)||owner[i]!==i?null:abbreviated?compactLabel(i,projection):label(i)),lines='',l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+ const labels=points.map((p,i)=>owner[i]!==i?null:abbreviated?compactLabel(i,projection):label(i));
+ // Compute spacing before filtering, so a copied selection exactly matches the canvas.
+ if(g.shortBonds)shortenSingles(projection,labels);
+ if(ids)labels.forEach((q,i)=>{if(!included(i))labels[i]=null});
+ let lines='',l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
  points.forEach((p,i)=>{
   if(!included(i)||owner[i]!==i)return;
   const q=labels[i];
@@ -218,7 +227,7 @@ function diagram(ids=null){
  }
  if(!g.atoms.length){l=-100;r=100;t=-100;b=100}
  let dots='';
- if(!semi)g.atoms.forEach((p,i)=>{
+ if(!semi)points.forEach((p,i)=>{
   if(!included(i)||p.el!=='C')return;
   const es=edges(i);
   if(ids&&es.length&&!es.some(e=>included(other(e,i)))){

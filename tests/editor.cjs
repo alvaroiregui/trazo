@@ -103,3 +103,38 @@ assert(Number(diagonal[1]) >= compact.points[1].x + 25);
 assert(expanded.markup.includes(diagonal[0]));
 assert.equal(run('abbreviated=false;diagram().markup'),expanded.markup);
 console.log('OK · Separación del subíndice en el butanal abreviado');
+
+// Compare the visible lines after clipping, not distances between atom centers.
+const lengths = view => Array.from(view.markup.matchAll(/<path d="M([^ ]+) ([^L]+)L([^ ]+) ([^"]+)"\/>/g),
+  ([,x,y,u,v])=>Math.hypot(u-x,v-y));
+function checkLengths(factors) {
+  const full = run('delete g.shortBonds;diagram()');
+  const short = run('g.shortBonds=true;diagram()');
+  const a = lengths(full), b = lengths(short);
+  assert.equal(a.length,factors.length);
+  assert.equal(b.length,a.length);
+  factors.forEach((f,i)=>assert(Math.abs(a[i]*f-b[i])<1e-6));
+  assert.equal(run('delete g.shortBonds;diagram().markup'),full.markup);
+}
+for (const mode of ['semi=abbreviated=false','semi=true;abbreviated=false','semi=abbreviated=true']) {
+  run(mode);
+  run(`g=molecules.blank();g.layout='linear';atom({x:0,y:0});
+       for(let i=0;i<5;i++)add(i,0);add(2,-90);add(4,-90)`);
+  for (const shape of ['linear','angles']) {
+    run(`arrange('${shape}')`);
+    checkLengths(Array(7).fill(.5));
+  }
+  run(`g=molecules.blank();atom({x:0,y:0});add(0,0);add(1,0,'C',2);add(2,0);add(3,0,'C',3)`);
+  checkLengths([.5,1,1,.5,1,1,1]);
+  run("g=molecules.blank();g.layout='linear';place('aldehyde',{x:0,y:0})");
+  checkLengths(run('abbreviated')?[.5]:run('semi')?[.5,.5,1,1]:[.5,1,1]);
+  run('aspirin()');
+  const original=run('JSON.stringify(g)');
+  assert(run('g.shortBonds=true;diagram().points.every(p=>Number.isFinite(p.x+p.y))'));
+  assert.equal(run('delete g.shortBonds;JSON.stringify(g)'),original);
+}
+run("semi=abbreviated=false;g=molecules.blank();ring({x:0,y:0},6)");
+checkLengths(Array(6).fill(.5));
+run("g=molecules.blank();ring({x:0,y:0},6,true);add(0,-90)");
+checkLengths([...Array(9).fill(1),.5]);
+console.log('OK · Enlaces simples al 50 %, ramificaciones, anillos y enlaces múltiples');

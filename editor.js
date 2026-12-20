@@ -70,6 +70,7 @@ function render(){
  $('skeleton').setAttribute('aria-pressed',!semi);$('semi').setAttribute('aria-pressed',semi&&!abbreviated);$('abbr').setAttribute('aria-pressed',abbreviated);
  ['svg','png','copy'].forEach(k=>$(k).disabled=!g.atoms.length);
  for(const id of ['linear','angles'])$(id).setAttribute('aria-pressed',g.layout===id);
+ $('shortBonds').setAttribute('aria-pressed',!!g.shortBonds);
 }
 function fit(){
  zoom=1;let room=geometry();
@@ -94,9 +95,14 @@ function undo(redo=false){
  to.push(g);g=from.pop();selection=null;alternate=null;render();fit();saveLocal()
 }
 $('undo').onclick=()=>undo();$('redo').onclick=()=>undo(true);
-$('new').onclick=()=>{const old=g;g=molecules.blank();commit(old,true);setTool('1')};
+$('new').onclick=()=>{const old=g;g=molecules.blank();if(old.shortBonds)g.shortBonds=true;commit(old,true);setTool('1')};
 $('example').onclick=()=>{const old=g;aspirin();commit(old,true);setTool('select');$('guide').close()};
 let alternate=null;
+$('shortBonds').onclick=()=>{
+ const before=structuredClone(g);
+ if(g.shortBonds)delete g.shortBonds;else g.shortBonds=true;
+ alternate=null;closePop();commit(before)
+};
 for(const mode of ['linear','angles'])$(mode).onclick=()=>{
  const before=structuredClone(g);
  alternate=null;arrange(mode);closePop();commit(before,true);
@@ -256,12 +262,20 @@ function highlight(hit,preview=''){
  $('overlay').innerHTML=m+preview
 }
 function target(p){
- let i=drag.hit.i,a=i!=null?g.atoms[i]:drag.p;
+ const points=g.shortBonds?scene.points:g.atoms;
+ const i=drag.hit.i,a=i!=null?points[i]:drag.p;
  const j=drag.moved?find(p,i).i:null;
  const alpha=drag.moved?Math.round(angle(a,p)/15)*15:i!=null?direction(i,+tool):linearMode()?0:-30;
- const b=j!=null?g.atoms[j]:step(a,alpha);
+ // Snap in visible coordinates, then add the full-length bond to the graph.
+ let length=100;
+ if(g.shortBonds&&tool==='1'){
+  const end=step(a,alpha),methyl=semi?compactText(end,'CH₃'):null;
+  const start=i!=null?scene.labels[i]:semi?compactText(a,'CH₃'):null;
+  length*=shortRatio(a,end,start,methyl)
+ }
+ const b=j!=null?points[j]:step(a,alpha,length);
  const snap=j??find(b,i).i;
- return {a,b:snap!=null?g.atoms[snap]:b,j:snap}
+ return {a,b:snap!=null?points[snap]:b,j:snap,alpha}
 }
 function down(e){
  if(e.button>1)return;
@@ -358,7 +372,10 @@ function up(e){
  else if(isBond()){
   if(b!=null)g.bonds[b].n=+tool;
   else{
-   let end=target(p),src=i??atom(end.a),dst=end.j??atom(end.b);connect(src,dst,+tool)
+   const end=target(p);
+   const src=i??atom(end.j!=null&&g.shortBonds?step(g.atoms[end.j],angle(end.b,end.a)):end.a);
+   const dst=end.j??atom(step(g.atoms[src],end.alpha));
+   connect(src,dst,+tool)
   }
  }else if(valence[tool]){
   if(i!=null)g.atoms[i].el=tool;
