@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Trazo · Química orgánica</title>
+<title>Organic Draw — Editor gratuito de moléculas orgánicas online</title>
+<meta name="description" content="Dibuja moléculas orgánicas gratis con Organic Draw. Compara fórmulas esqueléticas, semidesarrolladas y abreviadas y expórtalas en PNG o SVG sin crear una cuenta.">
+<link rel="canonical" href="https://alvaroiregui.github.io/organic-draw/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 28 9V23L16 30 4 23V9Z' stroke='black' fill='white' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <style>
 #menu{max-height:calc(100dvh - var(--header) - 8px);overflow-y:auto;overscroll-behavior:contain}
 #menu .projects{display:flex;align-items:center;gap:12px;padding:0 10px;height:40px;border-radius:8px;font-size:.9rem;font-weight:500;color:inherit;text-decoration:none}
@@ -15,7 +17,7 @@
 </head>
 <body>
 <header>
- <div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"><path d="M17 3 30 10.5V25.5L17 33 4 25.5V10.5Z"/><path d="M9 13 17 8M25 13V22M9 23 17 28" stroke-linecap="round"/><circle cx="30" cy="10.5" r="4" fill="currentColor" stroke="white" stroke-width="1"/></svg><div class="brandText">Trazo<span class="signature" aria-label="Álvaro Iregui"><span>∆</span>lvaro Iregu<span class="lastI">i</span></span></div></div>
+ <div class="brand"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linejoin="round"><path d="M17 3 30 10.5V25.5L17 33 4 25.5V10.5Z"/><path d="M9 13 17 8M25 13V22M9 23 17 28" stroke-linecap="round"/><circle cx="30" cy="10.5" r="4" fill="currentColor" stroke="white" stroke-width="1"/></svg><div class="brandText">Organic Draw<span class="signature" aria-label="Álvaro Iregui"><span>∆</span>lvaro Iregu<span class="lastI">i</span></span></div></div>
  <div class="switch" aria-label="Representación">
   <button id="skeleton" aria-pressed="true"><span data-icon="chain"></span>Esquelética</button>
   <button id="semi" aria-pressed="false"><span class="chem">CH₃</span>Semidesarrollada</button>
@@ -91,7 +93,7 @@
  <hr>
  <button id="save"><span data-icon="save"></span>Guardar dibujo editable</button>
  <button id="load"><span data-icon="folder"></span>Abrir dibujo…</button>
- <input type="file" id="file" accept=".trazo,.json" hidden>
+ <input type="file" id="file" accept=".organicdraw,.trazo,.json" hidden>
  <hr>
  <a class="projects" href="https://alvaroiregui.github.io/" target="_blank" rel="noopener" onclick="closePop()">
   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -118,5 +120,5 @@
 <script src="chem.js?v=9"></script>
 <script src="abreviada.js?v=5"></script>
 <script src="layout.js?v=3"></script>
-<script src="editor.js?v=12"></script>
+<script src="editor.js?v=13"></script>
 </body></html>

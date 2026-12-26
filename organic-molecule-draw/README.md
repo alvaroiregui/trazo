@@ -1,8 +1,8 @@
 # Organic Molecule Draw
 
-Complemento de editor para Google Docs basado en Trazo. Gratis, sin anuncios y con interfaz en español e inglés. Versión de prueba para ordenador.
+Complemento de editor para Google Docs basado en Organic Draw. Gratis, sin anuncios y con interfaz en español e inglés. Versión de prueba para ordenador.
 
-[Demo interactiva](https://alvaroiregui.github.io/trazo/organic-molecule-draw/) · [Prueba en un documento](https://alvaroiregui.github.io/trazo/organic-molecule-draw/#install) · [Privacidad](https://alvaroiregui.github.io/trazo/organic-molecule-draw/#privacy)
+[Demo interactiva](https://alvaroiregui.github.io/organic-draw/organic-molecule-draw/) · [Prueba en un documento](https://alvaroiregui.github.io/organic-draw/organic-molecule-draw/#install) · [Privacidad](https://alvaroiregui.github.io/organic-draw/organic-molecule-draw/#privacy)
 
 ## Probar en un único documento
 
@@ -34,7 +34,7 @@ Keep the same document, script project and image alt title. The editable data an
 
 For a standalone Editor add-on test, use the three files in `addon/` in a new Apps Script project and follow [Google’s test deployment guide](https://developers.google.com/workspace/add-ons/how-tos/testing-editor-addons). This build has not been published in Google Workspace Marketplace.
 
-## Desarrollo en el repositorio de Trazo
+## Desarrollo en el repositorio de Organic Draw
 
 Con Node.js 22 o superior, ejecuta desde esta carpeta.
 
@@ -44,6 +44,6 @@ node --test check.cjs
 node check-ui.cjs
 ```
 
-El último comando requiere Playwright con Chromium. La variable CHROME admite una ruta a Chromium. La compilación integra los archivos originales de Trazo en un HTML autónomo y genera las variantes de Apps Script en dist. El simulador del documento solo se carga en la demo. Las pruebas automáticas usan dobles de los servicios de Google.
+El último comando requiere Playwright con Chromium. La variable CHROME admite una ruta a Chromium. La compilación integra los archivos originales de Organic Draw en un HTML autónomo y genera las variantes de Apps Script en dist. El simulador del documento solo se carga en la demo. Las pruebas automáticas usan dobles de los servicios de Google.
 
 Antes de publicar, comprobar con una cuenta real el cursor dentro de un párrafo, una lista y una celda, una pestaña secundaria, la edición tras cerrar y reabrir el documento, el duplicado, Deshacer, las dos configuraciones de idioma y la selección de una imagen ajena.

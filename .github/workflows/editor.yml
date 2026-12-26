@@ -1,4 +1,4 @@
-name: Comprobar Trazo
+name: Comprobar Organic Draw
 on: [push, pull_request]
 permissions:
   contents: read

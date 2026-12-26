@@ -21,8 +21,8 @@ function onOpen(e) {
 function helpMolecule() {
   const ui = DocumentApp.getUi();
   ui.alert(NAME_, spanish_()
-    ? 'Coloca el cursor y elige «Dibujar molécula». Para modificar una estructura, selecciona solo su imagen en línea y elige «Editar molécula seleccionada».\n\nLa edición requiere el documento original, el mismo complemento y el título alternativo de la imagen. Puedes cambiar la descripción. Pulsa ? en el editor para ver cómo dibujar.\n\nGratuito y sin publicidad. Basado en Trazo, de Álvaro Iregui.'
-    : 'Place the cursor and choose “Draw molecule”. To make changes, select only the inline image and choose “Edit selected molecule”.\n\nEditing requires the original document, the same add-on and the image’s alt title. You can change the description. Press ? in the editor for drawing tips.\n\nFree and ad-free. Based on Trazo by Álvaro Iregui.', ui.ButtonSet.OK);
+    ? 'Coloca el cursor y elige «Dibujar molécula». Para modificar una estructura, selecciona solo su imagen en línea y elige «Editar molécula seleccionada».\n\nLa edición requiere el documento original, el mismo complemento y el título alternativo de la imagen. Puedes cambiar la descripción. Pulsa ? en el editor para ver cómo dibujar.\n\nGratuito y sin publicidad. Basado en Organic Draw, de Álvaro Iregui.'
+    : 'Place the cursor and choose “Draw molecule”. To make changes, select only the inline image and choose “Edit selected molecule”.\n\nEditing requires the original document, the same add-on and the image’s alt title. You can change the description. Press ? in the editor for drawing tips.\n\nFree and ad-free. Based on Organic Draw by Álvaro Iregui.', ui.ButtonSet.OK);
 }
 
 function drawMolecule() { openEditor_(false); }

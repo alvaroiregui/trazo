@@ -1,9 +1,9 @@
-// Bundle local Trazo sources. The resulting editor makes no external requests.
+// Bundle local Organic Draw sources. The resulting editor makes no external requests.
 export const sources=['../index.html','../style.css','../chem.js','../abreviada.js','../layout.js','../editor.js','client.js','addon.css','Code.gs'];
 export function build([base,css,chem,compact,layout,editor,client,styles,server]) {
   const change=(s,match,replacement)=>{
     const next=s.replace(match,()=>replacement);
-    if(next===s)throw Error('Missing Trazo hook '+match);
+    if(next===s)throw Error('Missing Organic Draw hook '+match);
     return next;
   };
   let body=base.slice(base.indexOf('<header>'),base.indexOf('<div class="popup float" id="menu"'));
@@ -14,7 +14,7 @@ export function build([base,css,chem,compact,layout,editor,client,styles,server]
   let js=editor.slice(0,editor.indexOf('function download('))+
     editor.slice(editor.indexOf('function exportVector('),editor.indexOf("$('png').onclick"));
   for (const [hook,code] of [
-    [",storageKey='trazo:v1'",''],
+    [",storageKey='organic-draw:v1'",''],
     [/function saveLocal\(\).*\n/,''],
     [/saveLocal\(\)/g,''],
     [/function closePop\(\).*/, "function closePop(){$('elements').hidden=true;$('palette').classList.remove('show')}"],

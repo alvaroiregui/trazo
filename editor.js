@@ -24,7 +24,7 @@ document.querySelectorAll('[data-icon]').forEach(x=>{
 });
 for(let [id,name,label] of groups)$('groups').innerHTML+='<button data-tool="'+id+'">'+name+'<span>'+label+'</span></button>';
 for(let el of ['F','Cl','Br','I','S'])$('elements').innerHTML+='<button data-tool="'+el+'">'+el+'</button>';
-const board=$('board'),tools=[...document.querySelectorAll('[data-tool]')],storageKey='trazo:v1';
+const board=$('board'),tools=[...document.querySelectorAll('[data-tool]')],storageKey='organic-draw:v1';
 let tool='select',scene,historyBack=[],historyNext=[],selection=null,drag=null,zoom=1,center={x:0,y:0},scale=1,origin={x:0,y:0},timer;
 const touchpoints=new Map();let pinch=null;
 const small=()=>matchMedia('(max-width:790px),(max-height:590px)').matches;
@@ -449,7 +449,7 @@ function copySelection(){
 }
 $('copySelection').onclick=copySelection;
 $('copy').onclick=()=>{closePop();return copyImage(exportVector())};
-$('save').onclick=()=>{closePop();download(new Blob([JSON.stringify({g,semi,abbreviated})],{type:'application/json'}),'trazo')};
+$('save').onclick=()=>{closePop();download(new Blob([JSON.stringify({g,semi,abbreviated})],{type:'application/json'}),'organicdraw')};
 $('load').onclick=()=>{closePop();$('file').click()};
 $('file').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
@@ -457,8 +457,8 @@ $('file').onchange=async e=>{
   if(file.size>300000)throw Error();
   const data=JSON.parse(await file.text());if(!valid(data.g))throw Error();
   const old=g;alternate=null;g=data.g;abbreviated=data.abbreviated===true;semi=abbreviated||!!data.semi;commit(old,true);saveLocal();setTool('select')
- }catch{notify('Elige un archivo .trazo válido.')}finally{e.target.value=''}
+ }catch{notify('Elige un dibujo válido de Organic Draw.')}finally{e.target.value=''}
 };
 aspirin();
-try{let data=JSON.parse(localStorage.getItem(storageKey));if(valid(data?.g)){g=data.g;abbreviated=data.abbreviated===true;semi=abbreviated||!!data.semi}}catch{}
+try{let data=JSON.parse(localStorage.getItem(storageKey) ?? localStorage.getItem('trazo:v1'));if(valid(data?.g)){g=data.g;abbreviated=data.abbreviated===true;semi=abbreviated||!!data.semi}}catch{}
 render();fit();setTool(g.atoms.length?'select':'1');

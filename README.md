@@ -1,8 +1,8 @@
-# Trazo
+# Organic Draw
 
 Editor de moléculas orgánicas para Física y Química. Dibuja una estructura y compara sus fórmulas esquelética, semidesarrollada y abreviada. Funciona en el navegador sin instalar nada ni crear una cuenta.
 
-[**Abrir Trazo**](https://alvaroiregui.github.io/trazo/)
+[**Abrir Organic Draw**](https://alvaroiregui.github.io/organic-draw/)
 
 ## Primer dibujo · ¿Dónde está el doble enlace de la propanona?
 
@@ -22,7 +22,7 @@ Para seleccionar todo el dibujo, usa Ctrl/⌘ A. Para desplazar el lienzo, arras
 
 - Para pegar solo la selección, pulsa **Copiar imagen** en el menú del recuadro o usa Ctrl/⌘ C. El PNG siempre tendrá fondo transparente.
 - Para insertar un dibujo en apuntes o exámenes, usa **Exportar** y elige PNG o SVG.
-- Para seguir editándolo en otro navegador o dispositivo, selecciona **Guardar dibujo editable** y abre después el archivo `.trazo` desde **Exportar**, con la opción **Abrir dibujo**.
+- Para seguir editándolo en otro navegador o dispositivo, selecciona **Guardar dibujo editable** y abre después el archivo `.organicdraw` desde **Exportar**, con la opción **Abrir dibujo**. También puedes abrir tus antiguos archivos `.trazo`.
 - El último dibujo se guarda en el navegador. Los dibujos no se envían a ningún servidor.
 
 ## Uso local
